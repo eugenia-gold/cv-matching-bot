@@ -26,8 +26,8 @@
 
 - [x] **ATS-01**: Bot extracts ATS keywords from the job description
 - [x] **ATS-02**: Bot shows ATS keyword match score before and after rewriting
-- [ ] **ATS-03**: Bot warns user about keywords that cannot be inferred from their CV background
-- [ ] **ATS-04**: For each missing skill, bot asks user whether to add it anyway (enabling future skill expansion beyond master CV)
+- [x] **ATS-03**: Bot warns user about keywords that cannot be inferred from their CV background
+- [x] **ATS-04**: For each missing skill, bot asks user whether to add it anyway (enabling future skill expansion beyond master CV)
 
 ### CV Rewriting
 
@@ -94,8 +94,8 @@
 | JOB-03 | Phase 3 | Complete |
 | ATS-01 | Phase 4 | Complete |
 | ATS-02 | Phase 4 | Complete |
-| ATS-03 | Phase 4 | Pending |
-| ATS-04 | Phase 4 | Pending |
+| ATS-03 | Phase 4 | Complete |
+| ATS-04 | Phase 4 | Complete |
 | REW-01 | Phase 4 | Complete |
 | REW-02 | Phase 4 | Complete |
 | REW-03 | Phase 4 | Complete |
