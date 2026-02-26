@@ -54,7 +54,11 @@ Plans:
   1. A user can paste raw job description text and the bot accepts and acknowledges it
   2. A user can send a job posting URL and the bot auto-scrapes the description without the user doing anything extra
   3. When scraping fails (anti-bot block, sign-in wall, empty result), the bot detects this and asks the user to paste the description manually
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — Scraper module and database extension (user_jobs table, save/get methods, bot/scraper.py)
+- [ ] 03-02-PLAN.md — Job input handlers and main.py wiring (FSM paste/URL/fallback handlers)
 
 ### Phase 4: LLM Pipeline
 **Goal**: Given a master CV and job description, the bot produces a rewritten CV draft that incorporates ATS keywords with no hallucinated content
@@ -98,7 +102,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete   | 2026-02-26 |
 | 2. CV Management | 1/1 | Complete   | 2026-02-26 |
-| 3. Job Input | 0/TBD | Not started | - |
+| 3. Job Input | 0/2 | Not started | - |
 | 4. LLM Pipeline | 0/TBD | Not started | - |
 | 5. Review Flow | 0/TBD | Not started | - |
 | 6. PDF Delivery | 0/TBD | Not started | - |
