@@ -9,6 +9,7 @@ from bot.handlers.cv import cv_router
 from bot.handlers.admin import admin_router
 from bot.handlers.job import job_router
 from bot.handlers.generate import generate_router
+from bot.handlers.review import review_router
 from bot.handlers.common import common_router
 from bot.llm import init_llm_client
 
@@ -31,6 +32,7 @@ async def main() -> None:
     dp.include_router(cv_router)
     dp.include_router(job_router)
     dp.include_router(generate_router)
+    dp.include_router(review_router)   # must precede common_router
     dp.include_router(common_router)
 
     try:
