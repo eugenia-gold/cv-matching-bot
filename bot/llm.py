@@ -95,6 +95,46 @@ async def extract_keywords_json(cv_text: str, job_text: str) -> list[dict]:
         return []
 
 
+SECTION_REWRITE_SYSTEM = (
+    "You are an expert CV writer. You will receive a single CV section and user feedback requesting changes. "
+    "Rewrite ONLY that section incorporating the feedback. "
+    "STRICT RULES: "
+    "1. Do NOT invent roles, companies, dates, metrics, or skills not in the original section. "
+    "2. You MAY rephrase, reorder, and restructure bullets. "
+    "3. Output the revised section as plain text only — no markdown, no JSON, no formatting symbols. "
+    "4. Do NOT include a section header — output body content only."
+)
+
+
+async def rewrite_section(section_name: str, section_text: str, feedback: str) -> str:
+    """
+    Revise a single CV section based on user feedback.
+    Returns revised section text only (no header).
+    Raises RuntimeError if client not initialised.
+    Raises asyncio.TimeoutError if call exceeds 60 seconds.
+    """
+    if _client is None:
+        raise RuntimeError("LLM client not initialised")
+
+    user_message = (
+        f"Section: {section_name}\n\n"
+        f"Current content:\n{section_text}\n\n"
+        f"User feedback: {feedback}\n\n"
+        "Revise this section based on the feedback. Output the revised section body only."
+    )
+
+    response = await asyncio.wait_for(
+        _client.messages.create(
+            model="claude-haiku-4-5-20251001",
+            max_tokens=2048,
+            system=SECTION_REWRITE_SYSTEM,
+            messages=[{"role": "user", "content": user_message}],
+        ),
+        timeout=60.0,
+    )
+    return response.content[0].text
+
+
 async def rewrite_cv(
     cv_text: str,
     approved_keywords: list[str],
