@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Bot skeleton with whitelist access control, environment security, and database setup (completed 2026-02-26)
 - [x] **Phase 2: CV Management** - Master CV upload, PDF text extraction, and per-user storage (completed 2026-02-26)
-- [ ] **Phase 3: Job Input** - Job description ingestion via paste or URL scraping with graceful fallback
+- [x] **Phase 3: Job Input** - Job description ingestion via paste or URL scraping with graceful fallback (completed 2026-02-26)
 - [ ] **Phase 4: LLM Pipeline** - Keyword extraction and ATS-optimized CV rewriting via Claude
 - [ ] **Phase 5: Review Flow** - Section-by-section approval conversation with free-text revision
 - [ ] **Phase 6: PDF Delivery** - ATS-clean PDF generation and delivery to the user in Telegram
@@ -102,7 +102,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete   | 2026-02-26 |
 | 2. CV Management | 1/1 | Complete   | 2026-02-26 |
-| 3. Job Input | 1/2 | In Progress|  |
+| 3. Job Input | 2/2 | Complete   | 2026-02-26 |
 | 4. LLM Pipeline | 0/TBD | Not started | - |
 | 5. Review Flow | 0/TBD | Not started | - |
 | 6. PDF Delivery | 0/TBD | Not started | - |
