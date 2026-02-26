@@ -70,7 +70,11 @@ Plans:
   3. The bot warns the user about keywords it cannot infer from their CV background and asks whether to add them anyway
   4. The rewritten CV contains no invented roles, metrics, or skills not present in the master CV (closed-world constraint holds)
   5. The bot remains responsive during LLM processing (fire-and-forget: it acknowledges immediately and delivers results when ready)
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 04-01-PLAN.md — LLM layer (bot/llm.py, bot/ats_scorer.py, config.py ANTHROPIC_API_KEY)
+- [ ] 04-02-PLAN.md — Generate handler and main.py wiring (/generate command, FSM approval flow)
 
 ### Phase 5: Review Flow
 **Goal**: Users can review the full CV draft and approve or revise each section before finalizing, with state surviving bot restarts
@@ -103,6 +107,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. Foundation | 2/2 | Complete   | 2026-02-26 |
 | 2. CV Management | 1/1 | Complete   | 2026-02-26 |
 | 3. Job Input | 2/2 | Complete   | 2026-02-26 |
-| 4. LLM Pipeline | 0/TBD | Not started | - |
+| 4. LLM Pipeline | 0/2 | Not started | - |
 | 5. Review Flow | 0/TBD | Not started | - |
 | 6. PDF Delivery | 0/TBD | Not started | - |
