@@ -19,8 +19,8 @@
 ### Job Input
 
 - [ ] **JOB-01**: User can paste job description text directly into chat
-- [ ] **JOB-02**: User can send a job URL; bot attempts to auto-scrape the job description
-- [ ] **JOB-03**: If scraping fails, bot asks user to paste the job description manually
+- [x] **JOB-02**: User can send a job URL; bot attempts to auto-scrape the job description
+- [x] **JOB-03**: If scraping fails, bot asks user to paste the job description manually
 
 ### ATS Analysis
 
@@ -90,8 +90,8 @@
 | CVM-01 | Phase 2 | Complete |
 | CVM-02 | Phase 2 | Complete |
 | JOB-01 | Phase 3 | Pending |
-| JOB-02 | Phase 3 | Pending |
-| JOB-03 | Phase 3 | Pending |
+| JOB-02 | Phase 3 | Complete |
+| JOB-03 | Phase 3 | Complete |
 | ATS-01 | Phase 4 | Pending |
 | ATS-02 | Phase 4 | Pending |
 | ATS-03 | Phase 4 | Pending |

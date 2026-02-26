@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-02-26T20:55:29.385Z"
+last_updated: "2026-02-26T21:20:31.014Z"
 progress:
-  total_phases: 2
+  total_phases: 3
   completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 5
+  completed_plans: 4
 ---
 
 # Project State
@@ -18,16 +18,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-26)
 
 **Core value:** A job applicant sends a vacancy link and gets back an ATS-optimized PDF CV — without manually editing their CV for every application.
-**Current focus:** Phase 2 — CV Management
+**Current focus:** Phase 3 — Job Input
 
 ## Current Position
 
-Phase: 2 of 6 (CV Management)
-Plan: 1 of 2 in current phase
+Phase: 3 of 6 (Job Input)
+Plan: 2 of 3 in current phase
 Status: In progress
-Last activity: 2026-02-26 — Completed 02-01 CV upload handler, cv_utils, database extension
+Last activity: 2026-02-26 — Completed 03-01 scraper and job storage foundation
 
-Progress: [██░░░░░░░░] 10%
+Progress: [███░░░░░░░] 20%
 
 ## Performance Metrics
 
@@ -42,12 +42,14 @@ Progress: [██░░░░░░░░] 10%
 |-------|-------|-------|----------|
 | 01-foundation | 2 | 2 min | 1 min |
 | 02-cv-management | 1 | 3 min | 3 min |
+| 03-job-input | 1 | 5 min | 5 min |
 
 **Recent Trend:**
 - Last 5 plans: 01-01 (1 min), 01-02 (1 min), 02-01 (3 min)
 - Trend: baseline
 
 *Updated after each plan completion*
+| Phase 03-job-input P01 | 5 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -68,6 +70,7 @@ Recent decisions affecting current work:
 - [01-02] admin_router included before common_router for correct command precedence
 - [Phase 02-cv-management]: UPSERT handles CVM-01 and CVM-02 via single code path in save_cv_text
 - [Phase 02-cv-management]: PDF bytes downloaded to in-memory BytesIO — no disk writes for CV content
+- [Phase 03-job-input]: playwright-stealth==2.0.2 pinned; Semaphore(2) for RAM control; domcontentloaded+2s wait for SPAs; user_jobs mirrors user_cvs UPSERT pattern
 
 ### Pending Todos
 
@@ -82,5 +85,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Completed 02-01-PLAN.md (CV upload handler, cv_utils, database extension)
+Stopped at: Completed 03-01-PLAN.md (scraper and job storage foundation)
 Resume file: None
