@@ -38,10 +38,10 @@
 
 ### Review Flow
 
-- [ ] **REV-01**: Bot sends full modified CV as text preview before section-by-section approval begins
-- [ ] **REV-02**: Bot walks user through each changed section for explicit sign-off
-- [ ] **REV-03**: User can type free-text comments on a section; bot revises and re-presents that section
-- [ ] **REV-04**: User can discard the draft and restart the rewrite with new instructions
+- [x] **REV-01**: Bot sends full modified CV as text preview before section-by-section approval begins
+- [x] **REV-02**: Bot walks user through each changed section for explicit sign-off
+- [x] **REV-03**: User can type free-text comments on a section; bot revises and re-presents that section
+- [x] **REV-04**: User can discard the draft and restart the rewrite with new instructions
 
 ### PDF Delivery
 
@@ -100,10 +100,10 @@
 | REW-02 | Phase 4 | Complete |
 | REW-03 | Phase 4 | Complete |
 | REW-04 | Phase 4 | Complete |
-| REV-01 | Phase 5 | Pending |
-| REV-02 | Phase 5 | Pending |
-| REV-03 | Phase 5 | Pending |
-| REV-04 | Phase 5 | Pending |
+| REV-01 | Phase 5 | Complete |
+| REV-02 | Phase 5 | Complete |
+| REV-03 | Phase 5 | Complete |
+| REV-04 | Phase 5 | Complete |
 | PDF-01 | Phase 6 | Pending |
 | PDF-02 | Phase 6 | Pending |
 | PDF-03 | Phase 6 | Pending |

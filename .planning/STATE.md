@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-02-26T22:34:32.020Z"
+last_updated: "2026-02-26T23:02:38.487Z"
 progress:
-  total_phases: 4
+  total_phases: 5
   completed_phases: 4
-  total_plans: 9
-  completed_plans: 9
+  total_plans: 11
+  completed_plans: 10
 ---
 
 # Project State
@@ -55,6 +55,7 @@ Progress: [███░░░░░░░] 20%
 | Phase 04-llm-pipeline P02 | 3 | 2 tasks | 2 files |
 | Phase 04-llm-pipeline P03 | 2 | 1 tasks | 1 files |
 | Phase 04-llm-pipeline P04 | 3 | 1 tasks | 1 files |
+| Phase 05-review-flow P01 | 8 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -83,6 +84,8 @@ Recent decisions affecting current work:
 - [Phase 04-llm-pipeline]: init_llm_client called before db init to fail fast on bad Anthropic API key
 - [Phase 04-03]: Replace real-looking credential values with placeholders in .env.example to avoid committing real tokens
 - [Phase 04-04]: Send rewritten CV as .txt file via BufferedInputFile/answer_document to bypass Telegram 4096-char limit
+- [Phase 05-review-flow]: Lazy imports inside handler function bodies for cross-module FSM references to avoid circular import between review.py and generate.py
+- [Phase 05-review-flow]: split_cv_into_sections falls back to full text as summary when fewer than 2 headers found
 
 ### Pending Todos
 
