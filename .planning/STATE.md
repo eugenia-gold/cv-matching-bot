@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-02-26T23:02:38.487Z"
+last_updated: "2026-02-26T23:04:44.481Z"
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 11
-  completed_plans: 10
+  completed_plans: 11
 ---
 
 # Project State
@@ -56,6 +56,7 @@ Progress: [███░░░░░░░] 20%
 | Phase 04-llm-pipeline P03 | 2 | 1 tasks | 1 files |
 | Phase 04-llm-pipeline P04 | 3 | 1 tasks | 1 files |
 | Phase 05-review-flow P01 | 8 | 2 tasks | 2 files |
+| Phase 05-review-flow P02 | 3 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -86,6 +87,7 @@ Recent decisions affecting current work:
 - [Phase 04-04]: Send rewritten CV as .txt file via BufferedInputFile/answer_document to bypass Telegram 4096-char limit
 - [Phase 05-review-flow]: Lazy imports inside handler function bodies for cross-module FSM references to avoid circular import between review.py and generate.py
 - [Phase 05-review-flow]: split_cv_into_sections falls back to full text as summary when fewer than 2 headers found
+- [Phase 05-review-flow]: review_router registered after generate_router and before common_router for FSM handler priority
 
 ### Pending Todos
 
