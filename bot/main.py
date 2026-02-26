@@ -21,7 +21,7 @@ async def main() -> None:
     storage = SQLiteStorage(config.fsm_db_path)
     dp = Dispatcher(storage=storage)
 
-    dp.update.outer_middleware(WhitelistMiddleware(db))
+    dp.update.outer_middleware(WhitelistMiddleware(db, config.admin_id))
     dp.include_router(admin_router)
     dp.include_router(common_router)
 

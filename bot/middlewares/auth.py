@@ -5,8 +5,9 @@ from bot.database import Database
 
 
 class WhitelistMiddleware(BaseMiddleware):
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Database, admin_id: int) -> None:
         self.db = db
+        self.admin_id = admin_id
 
     async def __call__(
         self,
@@ -19,7 +20,7 @@ class WhitelistMiddleware(BaseMiddleware):
             # Non-user events (channel posts, etc): drop silently
             return
 
-        if await self.db.is_whitelisted(user.id):
+        if user.id == self.admin_id or await self.db.is_whitelisted(user.id):
             return await handler(event, data)
 
         # Not whitelisted: send rejection and stop the pipeline
