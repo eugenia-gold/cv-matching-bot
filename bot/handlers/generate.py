@@ -5,10 +5,11 @@ from aiogram import Router
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import BufferedInputFile, Message
+from aiogram.types import Message
 
 from bot.ats_scorer import compute_ats_score
 from bot.llm import extract_keywords_json, rewrite_cv
+from bot.handlers.review import ReviewFlow, split_cv_into_sections, _send_full_cv_preview
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +30,12 @@ def _dispatch(coro) -> asyncio.Task:
     return task
 
 
+async def _send_section_from_review(message: Message, state: FSMContext) -> None:
+    """Delegate to review module's section sender."""
+    from bot.handlers.review import _send_section
+    await _send_section(message, state)
+
+
 async def _do_rewrite_and_deliver(
     message: Message,
     state: FSMContext,
@@ -46,17 +53,22 @@ async def _do_rewrite_and_deliver(
         score_after = compute_ats_score(rewritten, all_kws)
 
         await db.increment_cvs_generated(message.from_user.id)
-        await state.update_data(rewritten_cv=rewritten)
-        await state.clear()
+
+        sections = split_cv_into_sections(rewritten)
+        await state.update_data(
+            rewritten_cv=rewritten,
+            sections=sections,
+            current_section_index=0,
+            approved_sections=[],
+        )
+        await state.set_state(ReviewFlow.reviewing_section)
 
         await message.answer(
             f"*CV Rewrite Complete*\n\nATS Score: {score_before}% \u2192 *{score_after}%*",
             parse_mode="Markdown",
         )
-        await message.answer_document(
-            BufferedInputFile(rewritten.encode("utf-8"), filename="cv_rewritten.txt"),
-            caption="Your rewritten CV — save this file.",
-        )
+        await _send_full_cv_preview(message, state)
+        await _send_section_from_review(message, state)
     except asyncio.TimeoutError:
         await state.clear()
         await message.answer("Rewrite took too long. Please try /generate again.")
