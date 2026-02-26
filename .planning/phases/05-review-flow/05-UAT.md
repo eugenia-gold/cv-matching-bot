@@ -1,5 +1,5 @@
 ---
-status: complete
+status: diagnosed
 phase: 05-review-flow
 source: 05-01-SUMMARY.md, 05-02-SUMMARY.md
 started: 2026-02-27T10:10:00Z
@@ -74,13 +74,24 @@ skipped: 0
   reason: "User reported: TelegramBadRequest: message is too long — crash in _approve_current_section → _send_section → message.answer() at review.py:112"
   severity: blocker
   test: 3
-  artifacts: []
-  missing: []
+  root_cause: "_send_section at review.py:112-116 sends section_text with no length guard; LLM-generated section text can exceed Telegram's 4096 char limit"
+  artifacts:
+    - path: "bot/handlers/review.py"
+      issue: "_send_section builds f-string with unbounded section_text and calls message.answer() without chunking"
+  missing:
+    - "send_long_message() utility that splits text on newline boundaries into ≤4096 char chunks"
+    - "_send_section must split: header message, chunked body via send_long_message, footer prompt as final message"
+  debug_session: ""
 
 - truth: "End-to-end flow completes without errors including section review transitions"
   status: failed
   reason: "User reported: message too long after reviewing first section — wants messages split into multiple if exceeding Telegram 4096 char limit"
   severity: blocker
   test: 10
-  artifacts: []
-  missing: []
+  root_cause: "Same as Test 3 — _send_section has no length guard; same fix resolves both gaps"
+  artifacts:
+    - path: "bot/handlers/review.py"
+      issue: "_send_section unbounded message.answer() call"
+  missing:
+    - "Same fix as Test 3 gap"
+  debug_session: ""
