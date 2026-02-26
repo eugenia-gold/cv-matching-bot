@@ -107,6 +107,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. Foundation | 2/2 | Complete   | 2026-02-26 |
 | 2. CV Management | 1/1 | Complete   | 2026-02-26 |
 | 3. Job Input | 2/2 | Complete   | 2026-02-26 |
-| 4. LLM Pipeline | 0/2 | Not started | - |
+| 4. LLM Pipeline | 1/2 | In Progress|  |
 | 5. Review Flow | 0/TBD | Not started | - |
 | 6. PDF Delivery | 0/TBD | Not started | - |

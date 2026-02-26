@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-02-26T21:25:05.837Z"
+last_updated: "2026-02-26T21:49:36.372Z"
 progress:
-  total_phases: 3
+  total_phases: 4
   completed_phases: 3
-  total_plans: 5
-  completed_plans: 5
+  total_plans: 7
+  completed_plans: 6
 ---
 
 # Project State
@@ -51,6 +51,7 @@ Progress: [███░░░░░░░] 20%
 *Updated after each plan completion*
 | Phase 03-job-input P01 | 5 | 2 tasks | 3 files |
 | Phase 03-job-input P02 | 1 | 2 tasks | 2 files |
+| Phase 04-llm-pipeline P01 | 2 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -73,6 +74,8 @@ Recent decisions affecting current work:
 - [Phase 02-cv-management]: PDF bytes downloaded to in-memory BytesIO — no disk writes for CV content
 - [Phase 03-job-input]: playwright-stealth==2.0.2 pinned; Semaphore(2) for RAM control; domcontentloaded+2s wait for SPAs; user_jobs mirrors user_cvs UPSERT pattern
 - [Phase 03-job-input]: Handler import order in main.py: job_router import placed before common_router import for correct str.index ordering
+- [Phase 04-01]: AsyncAnthropic singleton initialized once via init_llm_client(); RuntimeError raised if called before init
+- [Phase 04-01]: extract_keywords_json uses regex fallback on JSONDecodeError before returning []
 
 ### Pending Todos
 

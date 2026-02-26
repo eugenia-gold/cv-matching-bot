@@ -24,17 +24,17 @@
 
 ### ATS Analysis
 
-- [ ] **ATS-01**: Bot extracts ATS keywords from the job description
-- [ ] **ATS-02**: Bot shows ATS keyword match score before and after rewriting
+- [x] **ATS-01**: Bot extracts ATS keywords from the job description
+- [x] **ATS-02**: Bot shows ATS keyword match score before and after rewriting
 - [ ] **ATS-03**: Bot warns user about keywords that cannot be inferred from their CV background
 - [ ] **ATS-04**: For each missing skill, bot asks user whether to add it anyway (enabling future skill expansion beyond master CV)
 
 ### CV Rewriting
 
-- [ ] **REW-01**: Bot rephrases and reorders existing CV bullets to incorporate keywords naturally
-- [ ] **REW-02**: Bot adds new bullets for user-approved missing skills
-- [ ] **REW-03**: Bot tweaks section titles for ATS compatibility where appropriate
-- [ ] **REW-04**: LLM uses closed-world prompting — no invented metrics, experiences, or skills
+- [x] **REW-01**: Bot rephrases and reorders existing CV bullets to incorporate keywords naturally
+- [x] **REW-02**: Bot adds new bullets for user-approved missing skills
+- [x] **REW-03**: Bot tweaks section titles for ATS compatibility where appropriate
+- [x] **REW-04**: LLM uses closed-world prompting — no invented metrics, experiences, or skills
 
 ### Review Flow
 
@@ -92,14 +92,14 @@
 | JOB-01 | Phase 3 | Complete |
 | JOB-02 | Phase 3 | Complete |
 | JOB-03 | Phase 3 | Complete |
-| ATS-01 | Phase 4 | Pending |
-| ATS-02 | Phase 4 | Pending |
+| ATS-01 | Phase 4 | Complete |
+| ATS-02 | Phase 4 | Complete |
 | ATS-03 | Phase 4 | Pending |
 | ATS-04 | Phase 4 | Pending |
-| REW-01 | Phase 4 | Pending |
-| REW-02 | Phase 4 | Pending |
-| REW-03 | Phase 4 | Pending |
-| REW-04 | Phase 4 | Pending |
+| REW-01 | Phase 4 | Complete |
+| REW-02 | Phase 4 | Complete |
+| REW-03 | Phase 4 | Complete |
+| REW-04 | Phase 4 | Complete |
 | REV-01 | Phase 5 | Pending |
 | REV-02 | Phase 5 | Pending |
 | REV-03 | Phase 5 | Pending |
