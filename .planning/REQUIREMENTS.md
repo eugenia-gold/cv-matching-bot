@@ -13,8 +13,8 @@
 
 ### CV Management
 
-- [ ] **CVM-01**: User can upload a master CV as PDF; bot stores it per user
-- [ ] **CVM-02**: User can replace their stored CV by uploading a new PDF
+- [x] **CVM-01**: User can upload a master CV as PDF; bot stores it per user
+- [x] **CVM-02**: User can replace their stored CV by uploading a new PDF
 
 ### Job Input
 
@@ -87,8 +87,8 @@
 | ACC-01 | Phase 1 | Complete |
 | ACC-02 | Phase 1 | Complete |
 | ACC-03 | Phase 1 | Complete |
-| CVM-01 | Phase 2 | Pending |
-| CVM-02 | Phase 2 | Pending |
+| CVM-01 | Phase 2 | Complete |
+| CVM-02 | Phase 2 | Complete |
 | JOB-01 | Phase 3 | Pending |
 | JOB-02 | Phase 3 | Pending |
 | JOB-03 | Phase 3 | Pending |

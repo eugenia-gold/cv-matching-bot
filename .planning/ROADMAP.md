@@ -13,7 +13,7 @@ Build a private Telegram bot that takes a job vacancy and produces an ATS-optimi
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Bot skeleton with whitelist access control, environment security, and database setup (completed 2026-02-26)
-- [ ] **Phase 2: CV Management** - Master CV upload, PDF text extraction, and per-user storage
+- [x] **Phase 2: CV Management** - Master CV upload, PDF text extraction, and per-user storage (completed 2026-02-26)
 - [ ] **Phase 3: Job Input** - Job description ingestion via paste or URL scraping with graceful fallback
 - [ ] **Phase 4: LLM Pipeline** - Keyword extraction and ATS-optimized CV rewriting via Claude
 - [ ] **Phase 5: Review Flow** - Section-by-section approval conversation with free-text revision
@@ -97,7 +97,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete   | 2026-02-26 |
-| 2. CV Management | 0/TBD | Not started | - |
+| 2. CV Management | 1/1 | Complete   | 2026-02-26 |
 | 3. Job Input | 0/TBD | Not started | - |
 | 4. LLM Pipeline | 0/TBD | Not started | - |
 | 5. Review Flow | 0/TBD | Not started | - |
