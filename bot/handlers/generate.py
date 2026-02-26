@@ -5,7 +5,7 @@ from aiogram import Router
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import Message
+from aiogram.types import BufferedInputFile, Message
 
 from bot.ats_scorer import compute_ats_score
 from bot.llm import extract_keywords_json, rewrite_cv
@@ -53,7 +53,10 @@ async def _do_rewrite_and_deliver(
             f"*CV Rewrite Complete*\n\nATS Score: {score_before}% \u2192 *{score_after}%*",
             parse_mode="Markdown",
         )
-        await message.answer(rewritten)
+        await message.answer_document(
+            BufferedInputFile(rewritten.encode("utf-8"), filename="cv_rewritten.txt"),
+            caption="Your rewritten CV — save this file.",
+        )
     except asyncio.TimeoutError:
         await state.clear()
         await message.answer("Rewrite took too long. Please try /generate again.")
