@@ -14,6 +14,13 @@ async def init_db(db_path: str) -> None:
                 cvs_generated INTEGER DEFAULT 0
             )
         """)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS user_cvs (
+                user_id     INTEGER PRIMARY KEY REFERENCES users(user_id),
+                cv_text     TEXT    NOT NULL,
+                uploaded_at TEXT    DEFAULT (datetime('now'))
+            )
+        """)
         await db.commit()
 
 
@@ -50,6 +57,35 @@ class Database:
             (user_id,),
         )
         await self._db.commit()
+
+    async def save_cv_text(self, user_id: int, cv_text: str) -> None:
+        """Insert or replace CV text for user. Handles both CVM-01 and CVM-02."""
+        await self._db.execute(
+            """
+            INSERT INTO user_cvs (user_id, cv_text, uploaded_at)
+            VALUES (?, ?, datetime('now'))
+            ON CONFLICT(user_id) DO UPDATE SET
+                cv_text = excluded.cv_text,
+                uploaded_at = excluded.uploaded_at
+            """,
+            (user_id, cv_text),
+        )
+        await self._db.commit()
+
+    async def get_cv_text(self, user_id: int) -> str | None:
+        """Retrieve stored CV text for user, or None if not uploaded."""
+        async with self._db.execute(
+            "SELECT cv_text FROM user_cvs WHERE user_id = ?", (user_id,)
+        ) as cursor:
+            row = await cursor.fetchone()
+        return row[0] if row else None
+
+    async def has_cv(self, user_id: int) -> bool:
+        """Return True if user has a stored CV."""
+        async with self._db.execute(
+            "SELECT 1 FROM user_cvs WHERE user_id = ?", (user_id,)
+        ) as cursor:
+            return await cursor.fetchone() is not None
 
     async def get_stats(self) -> list[dict]:
         async with self._db.execute(
