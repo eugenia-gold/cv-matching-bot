@@ -1,0 +1,36 @@
+import asyncio
+import logging
+from aiogram import Bot, Dispatcher
+from aiogram_fsm_sqlitestorage import SQLiteStorage
+from bot.config import load_config
+from bot.database import init_db, Database
+from bot.middlewares.auth import WhitelistMiddleware
+from bot.handlers.common import common_router
+from bot.handlers.admin import admin_router
+
+logging.basicConfig(level=logging.INFO)
+
+
+async def main() -> None:
+    config = load_config()
+    await init_db(config.db_path)
+    db = Database(config.db_path)
+    await db.connect()
+
+    bot = Bot(token=config.bot_token)
+    storage = SQLiteStorage(config.fsm_db_path)
+    dp = Dispatcher(storage=storage)
+
+    dp.update.outer_middleware(WhitelistMiddleware(db))
+    dp.include_router(admin_router)
+    dp.include_router(common_router)
+
+    try:
+        await dp.start_polling(bot, config=config, db=db)
+    finally:
+        await db.close()
+        await bot.session.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
