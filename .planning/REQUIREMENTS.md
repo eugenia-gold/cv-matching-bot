@@ -7,9 +7,9 @@
 
 ### Access Control
 
-- [ ] **ACC-01**: Only whitelisted Telegram user IDs can interact with the bot
-- [ ] **ACC-02**: Admin can add users to whitelist via `/adduser` command without redeploying
-- [ ] **ACC-03**: Bot tracks and reports usage stats per user (CVs generated)
+- [x] **ACC-01**: Only whitelisted Telegram user IDs can interact with the bot
+- [x] **ACC-02**: Admin can add users to whitelist via `/adduser` command without redeploying
+- [x] **ACC-03**: Bot tracks and reports usage stats per user (CVs generated)
 
 ### CV Management
 
@@ -84,9 +84,9 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ACC-01 | Phase 1 | Pending |
-| ACC-02 | Phase 1 | Pending |
-| ACC-03 | Phase 1 | Pending |
+| ACC-01 | Phase 1 | Complete |
+| ACC-02 | Phase 1 | Complete |
+| ACC-03 | Phase 1 | Complete |
 | CVM-01 | Phase 2 | Pending |
 | CVM-02 | Phase 2 | Pending |
 | JOB-01 | Phase 3 | Pending |

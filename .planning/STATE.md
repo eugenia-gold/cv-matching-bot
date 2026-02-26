@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 ## Current Position
 
 Phase: 1 of 6 (Foundation)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-02-26 — Roadmap created
+Plan: 1 of 5 in current phase
+Status: In progress
+Last activity: 2026-02-26 — Completed 01-01 project scaffold and database layer
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█░░░░░░░░░] 5%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 0
-- Average duration: -
-- Total execution time: 0 hours
+- Total plans completed: 1
+- Average duration: 1 min
+- Total execution time: 0.02 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| 01-foundation | 1 | 1 min | 1 min |
 
 **Recent Trend:**
-- Last 5 plans: none yet
-- Trend: -
+- Last 5 plans: 01-01 (1 min)
+- Trend: baseline
 
 *Updated after each plan completion*
 
@@ -46,6 +46,9 @@ Recent decisions affecting current work:
 - Scraping: Playwright + stealth as best-effort; paste fallback is primary path
 - PDF output: Clean ATS-friendly single-column template (not pixel-perfect replica)
 - Access: Whitelist-based via Telegram user IDs; no public auth
+- [01-01] Two separate SQLite files (app.db / fsm.db) to avoid schema collision with aiogram-fsm-sqlitestorage
+- [01-01] ADMIN_ID cast to int in load_config() to prevent silent type mismatch in admin guard
+- [01-01] INSERT OR IGNORE for add_user — idempotent whitelist additions
 
 ### Pending Todos
 
@@ -60,5 +63,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Roadmap created, ready to plan Phase 1
+Stopped at: Completed 01-01-PLAN.md (project scaffold + database layer)
 Resume file: None
