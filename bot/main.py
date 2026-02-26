@@ -5,8 +5,9 @@ from aiogram_fsm_sqlitestorage import SQLiteStorage
 from bot.config import load_config
 from bot.database import init_db, Database
 from bot.middlewares.auth import WhitelistMiddleware
-from bot.handlers.common import common_router
+from bot.handlers.cv import cv_router
 from bot.handlers.admin import admin_router
+from bot.handlers.common import common_router
 
 logging.basicConfig(level=logging.INFO)
 
@@ -23,6 +24,7 @@ async def main() -> None:
 
     dp.update.outer_middleware(WhitelistMiddleware(db, config.admin_id))
     dp.include_router(admin_router)
+    dp.include_router(cv_router)
     dp.include_router(common_router)
 
     try:
