@@ -1,9 +1,9 @@
 ---
-status: diagnosed
+status: resolved
 phase: 05-review-flow
 source: 05-01-SUMMARY.md, 05-02-SUMMARY.md
 started: 2026-02-27T10:10:00Z
-updated: 2026-02-27T10:10:00Z
+updated: 2026-02-27T12:00:00Z
 ---
 
 ## Current Test
@@ -70,7 +70,7 @@ skipped: 0
 ## Gaps
 
 - truth: "Typing approve/ok/yes advances to the next section without errors"
-  status: failed
+  status: resolved
   reason: "User reported: TelegramBadRequest: message is too long — crash in _approve_current_section → _send_section → message.answer() at review.py:112"
   severity: blocker
   test: 3
@@ -84,7 +84,7 @@ skipped: 0
   debug_session: ""
 
 - truth: "End-to-end flow completes without errors including section review transitions"
-  status: failed
+  status: resolved
   reason: "User reported: message too long after reviewing first section — wants messages split into multiple if exceeding Telegram 4096 char limit"
   severity: blocker
   test: 10
