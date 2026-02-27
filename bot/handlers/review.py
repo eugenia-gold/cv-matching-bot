@@ -88,6 +88,36 @@ def split_cv_into_sections(cv_text: str) -> dict[str, str]:
     return result
 
 
+async def send_long_message(message: Message, text: str, **kwargs) -> None:
+    """
+    Send text that may exceed Telegram's 4096-char limit.
+    Splits on newline boundaries; hard-slices any single line that exceeds 4096 chars.
+    """
+    MAX_LEN = 4096
+    lines = text.split("\n")
+    chunk_lines: list[str] = []
+    chunk_len = 0
+
+    for line in lines:
+        # Hard-slice single lines that are themselves too long
+        while len(line) > MAX_LEN:
+            await message.answer(line[:MAX_LEN], **kwargs)
+            line = line[MAX_LEN:]
+
+        # +1 for the newline separator (except for the first line in chunk)
+        addition = len(line) + (1 if chunk_lines else 0)
+        if chunk_len + addition > MAX_LEN and chunk_lines:
+            await message.answer("\n".join(chunk_lines), **kwargs)
+            chunk_lines = []
+            chunk_len = 0
+
+        chunk_lines.append(line)
+        chunk_len += addition
+
+    if chunk_lines:
+        await message.answer("\n".join(chunk_lines), **kwargs)
+
+
 async def _send_full_cv_preview(message: Message, state: FSMContext) -> None:
     data = await state.get_data()
     rewritten_cv = data.get("rewritten_cv", "")
@@ -109,8 +139,9 @@ async def _send_section(message: Message, state: FSMContext) -> None:
     key = SECTION_ORDER[idx]
     label = SECTION_LABELS[key]
     section_text = sections.get(key, "")
+    await message.answer(f"Section {idx + 1}/{len(SECTION_ORDER)}: {label}")
+    await send_long_message(message, section_text)
     await message.answer(
-        f"Section {idx + 1}/{len(SECTION_ORDER)}: {label}\n\n{section_text}\n\n"
         "Type *approve* to accept this section, or send your feedback to revise it.",
         parse_mode="Markdown",
     )
