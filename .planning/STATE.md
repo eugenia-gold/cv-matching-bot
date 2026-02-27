@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-02-26T23:06:38.161Z"
+last_updated: "2026-02-27T10:38:52.102Z"
 progress:
   total_phases: 5
   completed_phases: 5
-  total_plans: 11
-  completed_plans: 11
+  total_plans: 12
+  completed_plans: 12
 ---
 
 # Project State
@@ -57,6 +57,7 @@ Progress: [███░░░░░░░] 20%
 | Phase 04-llm-pipeline P04 | 3 | 1 tasks | 1 files |
 | Phase 05-review-flow P01 | 8 | 2 tasks | 2 files |
 | Phase 05-review-flow P02 | 3 | 2 tasks | 2 files |
+| Phase 05-review-flow P03 | 3 | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -88,6 +89,7 @@ Recent decisions affecting current work:
 - [Phase 05-review-flow]: Lazy imports inside handler function bodies for cross-module FSM references to avoid circular import between review.py and generate.py
 - [Phase 05-review-flow]: split_cv_into_sections falls back to full text as summary when fewer than 2 headers found
 - [Phase 05-review-flow]: review_router registered after generate_router and before common_router for FSM handler priority
+- [Phase 05-review-flow]: send_long_message splits on newline boundaries; _send_section now sends header+chunked body+footer as three separate messages to avoid TelegramBadRequest on long section text
 
 ### Pending Todos
 

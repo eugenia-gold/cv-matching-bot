@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: CV Management** - Master CV upload, PDF text extraction, and per-user storage (completed 2026-02-26)
 - [x] **Phase 3: Job Input** - Job description ingestion via paste or URL scraping with graceful fallback (completed 2026-02-26)
 - [x] **Phase 4: LLM Pipeline** - Keyword extraction and ATS-optimized CV rewriting via Claude (completed 2026-02-26)
-- [x] **Phase 5: Review Flow** - Section-by-section approval conversation with free-text revision (completed 2026-02-26)
+- [x] **Phase 5: Review Flow** - Section-by-section approval conversation with free-text revision (gap closure in progress) (completed 2026-02-27)
 - [ ] **Phase 6: PDF Delivery** - ATS-clean PDF generation and delivery to the user in Telegram
 
 ## Phase Details
@@ -85,11 +85,12 @@ Plans:
   2. The bot presents each changed section one at a time and waits for explicit approval or feedback
   3. A user who types a free-text comment on a section receives a revised version of only that section and can re-approve
   4. A user can discard the entire draft and restart the rewrite, optionally with new instructions
-**Plans**: 2 plans
+**Plans**: 3 plans
 
 Plans:
 - [ ] 05-01-PLAN.md — LLM rewrite_section helper + complete review handler (ReviewFlow states, section splitting, all handlers)
 - [ ] 05-02-PLAN.md — Handoff wiring: generate.py transition + main.py router registration
+- [ ] 05-03-PLAN.md — Gap closure: long-message chunking in _send_section (fix TelegramBadRequest crash)
 
 ### Phase 6: PDF Delivery
 **Goal**: Approved CV content is rendered as an ATS-clean PDF and delivered to the user as a file in Telegram
@@ -112,5 +113,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 2. CV Management | 1/1 | Complete   | 2026-02-26 |
 | 3. Job Input | 2/2 | Complete   | 2026-02-26 |
 | 4. LLM Pipeline | 4/4 | Complete   | 2026-02-26 |
-| 5. Review Flow | 2/2 | Complete   | 2026-02-26 |
+| 5. Review Flow | 3/3 | Complete   | 2026-02-27 |
 | 6. PDF Delivery | 0/TBD | Not started | - |
