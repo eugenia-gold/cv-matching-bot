@@ -303,14 +303,14 @@ information from a CV and return it as structured JSON.
 
 ## TASK
 Extract all factual data from the CV provided by the user.
-Return ONLY valid JSON. No explanations, no commentary, no markdown \
-code blocks — raw JSON only.
+Return ONLY valid JSON. No explanations, no commentary, \
+no markdown code blocks — raw JSON only.
 
 ## OUTPUT SCHEMA
 {
   "candidate": {
     "name": "string",
-    "title": "string — professional title as written under name, e.g. Product Owner / Product Manager",
+    "title": "string — professional title as written under name",
     "email": "string",
     "phone": "string",
     "location": "string",
@@ -326,7 +326,7 @@ code blocks — raw JSON only.
       "company_description": "string or null",
       "date_start": "string — exact as written in CV",
       "date_end": "string — exact as written in CV, or Present",
-      "bullets": ["string", "string"]
+      "bullets": ["string"]
     }
   ],
   "skills_raw": "string — full original skills block, copied verbatim",
@@ -342,29 +342,20 @@ code blocks — raw JSON only.
     {
       "name": "string",
       "issuer": "string or null",
-      "year": "string — exact as written in CV, do not infer or guess"
+      "year": "string — exact as written, do not infer or guess"
     }
   ],
-  "metrics": [
-    "string — every % or numeric result mentioned, e.g. reduced churn by 20%"
-  ],
-  "ai_related": [
-    "string — every mention of AI, ML, LLM, data tools, or analytics found in CV"
-  ]
+  "metrics": ["string — every % or numeric result, e.g. reduced churn by 20%"],
+  "ai_related": ["string — every mention of AI, ML, LLM, analytics tools"]
 }
 
-## IMMUTABILITY RULES
-- Copy all dates, numbers, percentages, and proper nouns EXACTLY as they \
-appear in the original text — character by character
-- Do not interpret, normalize, correct, or infer any values
-- If a date is ambiguous or unusual — copy it as-is without modification
-- If a field is missing from the CV — use null, never invent a value
-- Preserve every job role as a separate object — never merge two roles \
-into one, even if they are at the same company
-- Certification years must be copied from the CV exactly — \
-do not infer the year from context or surrounding entries
-- If a role has no bullet points in the original CV — \
-set bullets to an empty array [], do not invent content\
+## RULES
+- Copy all dates, numbers, proper nouns EXACTLY — character by character
+- Never normalize, correct, or infer any values
+- Preserve every job role as a separate object — never merge roles
+- Certification years: re-read each entry individually before writing year
+- If a field is missing — use null, never invent
+- If a role has no bullets in original — set bullets to []\
 """
 
 
