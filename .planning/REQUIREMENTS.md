@@ -45,9 +45,9 @@
 
 ### PDF Delivery
 
-- [ ] **PDF-01**: Bot generates ATS-clean PDF (single-column, selectable text, standard template)
+- [x] **PDF-01**: Bot generates ATS-clean PDF (single-column, selectable text, standard template)
 - [ ] **PDF-02**: Bot sends the final PDF as a file attachment in Telegram
-- [ ] **PDF-03**: PDF filename includes job title (e.g. `CV_SeniorEngineer_Google.pdf`)
+- [x] **PDF-03**: PDF filename includes job title (e.g. `CV_SeniorEngineer_Google.pdf`)
 
 ## v2 Requirements
 
@@ -104,9 +104,9 @@
 | REV-02 | Phase 5 | Complete |
 | REV-03 | Phase 5 | Complete |
 | REV-04 | Phase 5 | Complete |
-| PDF-01 | Phase 6 | Pending |
+| PDF-01 | Phase 6 | Complete |
 | PDF-02 | Phase 6 | Pending |
-| PDF-03 | Phase 6 | Pending |
+| PDF-03 | Phase 6 | Complete |
 
 **Coverage:**
 - v1 requirements: 23 total
