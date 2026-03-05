@@ -148,31 +148,33 @@ async def _send_section(message: Message, state: FSMContext) -> None:
 
 
 async def _finish_review(message: Message, state: FSMContext) -> None:
-    from bot.pdf_generator import render_cv_to_pdf, extract_job_title, normalize_filename
+    from bot.cv_utils import render_resume
+    from bot.pdf_generator import extract_job_title, normalize_filename, render_cv_to_pdf
 
     data = await state.get_data()
     await state.clear()
 
+    adapted_data: dict = data.get("adapted_data", {})
     sections: dict[str, str] = data.get("sections", {})
     job_text: str = data.get("job_text", "")
 
-    # Reconstruct final CV from approved sections in canonical order
-    final_cv_parts = []
-    for key in SECTION_ORDER:
-        section_text = sections.get(key, "").strip()
-        if section_text:
-            label = SECTION_LABELS.get(key, key.capitalize())
-            final_cv_parts.append(f"{label.upper()}\n{section_text}")
-    final_cv_text = "\n\n".join(final_cv_parts)
+    # Merge any user-revised section text back into the structured dict.
+    # Summary is a plain string — update directly.
+    if sections.get("summary"):
+        adapted_data["summary"] = sections["summary"]
 
     await message.answer("All sections approved! Generating your PDF, please wait...")
 
     try:
-        pdf_bytes = await asyncio.to_thread(render_cv_to_pdf, final_cv_text)
+        pdf_bytes = await asyncio.to_thread(render_cv_to_pdf, adapted_data)
     except Exception:
         logger.exception("PDF generation failed for user %s", message.from_user.id)
+        fallback = render_resume(adapted_data) if adapted_data else "\n\n".join(
+            f"{SECTION_LABELS.get(k, k).upper()}\n{v}"
+            for k, v in sections.items() if v
+        )
         await message.answer(
-            "PDF generation failed. Here is your approved CV as text:\n\n" + final_cv_text[:3000]
+            "PDF generation failed. Here is your approved CV as text:\n\n" + fallback[:3000]
         )
         return
 

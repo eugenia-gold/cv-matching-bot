@@ -59,6 +59,7 @@ async def _do_rewrite_and_deliver(
 
         sections = split_cv_into_sections(rewritten)
         await state.update_data(
+            adapted_data=adapted,
             rewritten_cv=rewritten,
             sections=sections,
             current_section_index=0,

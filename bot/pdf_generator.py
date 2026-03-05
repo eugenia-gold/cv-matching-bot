@@ -2,14 +2,13 @@
 PDF generation utilities for ATS-optimised CV delivery.
 
 Public API:
-    render_cv_to_pdf(cv_text: str) -> bytes
+    render_cv_to_pdf(data: dict) -> bytes
     extract_job_title(job_text: str) -> str
     normalize_filename(title: str) -> str
 
-render_cv_to_pdf is synchronous and is intended to be called via
-asyncio.to_thread() from async code to avoid blocking the event loop.
-
-Uses reportlab (pure Python, no system dependencies required).
+render_cv_to_pdf takes the structured dict returned by rewrite_cv() and
+renders it with a hardcoded ReportLab template. No text parsing — all
+formatting decisions are made in code.
 """
 
 import logging
@@ -17,68 +16,33 @@ import re
 from io import BytesIO
 
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# Styles
+# Hardcoded styles — formatting lives here, not in prompts
 # ---------------------------------------------------------------------------
 
-_BASE_STYLES = getSampleStyleSheet()
-
-_STYLE_BODY = ParagraphStyle(
-    "CVBody",
-    parent=_BASE_STYLES["Normal"],
-    fontName="Helvetica",
-    fontSize=11,
-    leading=15,
-    spaceAfter=4,
-)
-
-_STYLE_HEADER = ParagraphStyle(
-    "CVHeader",
-    parent=_BASE_STYLES["Normal"],
-    fontName="Helvetica-Bold",
-    fontSize=12,
-    leading=16,
-    spaceBefore=10,
-    spaceAfter=3,
-    borderPadding=(0, 0, 2, 0),
-)
-
-_STYLE_BULLET = ParagraphStyle(
-    "CVBullet",
-    parent=_BASE_STYLES["Normal"],
-    fontName="Helvetica",
-    fontSize=11,
-    leading=15,
-    leftIndent=18,
-    spaceAfter=2,
-    bulletIndent=6,
-)
+_NAME     = ParagraphStyle("Name",     fontName="Helvetica-Bold",    fontSize=14, leading=18, spaceAfter=2)
+_TITLE    = ParagraphStyle("Title",    fontName="Helvetica",          fontSize=11, leading=14, spaceAfter=2)
+_CONTACT  = ParagraphStyle("Contact",  fontName="Helvetica",          fontSize=10, leading=13, spaceAfter=10)
+_SECTION  = ParagraphStyle("Section",  fontName="Helvetica-Bold",    fontSize=11, leading=14, spaceBefore=10, spaceAfter=4)
+_ROLE_T   = ParagraphStyle("RoleT",    fontName="Helvetica-Bold",    fontSize=10, leading=13, spaceAfter=1)
+_ROLE_M   = ParagraphStyle("RoleM",    fontName="Helvetica-Oblique", fontSize=10, leading=13, spaceAfter=3)
+_BODY     = ParagraphStyle("Body",     fontName="Helvetica",          fontSize=10, leading=14, spaceAfter=2)
+_BULLET   = ParagraphStyle("Bullet",   fontName="Helvetica",          fontSize=10, leading=14, leftIndent=12, spaceAfter=2)
 
 
-# ---------------------------------------------------------------------------
-# Private helpers
-# ---------------------------------------------------------------------------
-
-def _is_section_header(line: str) -> bool:
-    stripped = line.strip()
-    if not stripped or len(stripped) >= 60:
-        return False
-    return stripped.isupper() or stripped.istitle()
-
-
-def _escape_xml(text: str) -> str:
-    """Escape characters that would break ReportLab's XML parser."""
+def _x(text: str) -> str:
+    """Escape XML special characters for ReportLab Paragraph content."""
     return (
-        text.replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .replace('"', "&quot;")
+        (text or "")
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
     )
 
 
@@ -86,72 +50,103 @@ def _escape_xml(text: str) -> str:
 # Public functions
 # ---------------------------------------------------------------------------
 
-def render_cv_to_pdf(cv_text: str) -> bytes:
-    """Render plain-text CV to PDF bytes using ReportLab.
+def render_cv_to_pdf(data: dict) -> bytes:
+    """Render a structured resume dict to PDF bytes.
 
-    Synchronous — call via ``asyncio.to_thread`` from async handlers.
-    ReportLab is pure Python; no system dependencies required.
+    Takes the dict returned by rewrite_cv() — no text parsing.
+    All layout and typography decisions are hardcoded here.
+
+    Synchronous — call via asyncio.to_thread from async handlers.
     """
-    buffer = BytesIO()
+    buf = BytesIO()
     doc = SimpleDocTemplate(
-        buffer,
-        pagesize=A4,
-        leftMargin=2 * cm,
-        rightMargin=2 * cm,
-        topMargin=2 * cm,
-        bottomMargin=2 * cm,
+        buf, pagesize=A4,
+        leftMargin=2 * cm, rightMargin=2 * cm,
+        topMargin=2 * cm, bottomMargin=2 * cm,
     )
-
     story = []
-    in_bullet_block = False
 
-    for raw_line in cv_text.splitlines():
-        line = raw_line.rstrip()
+    # --- HEADER ---
+    c = data.get("candidate", {})
+    story.append(Paragraph(_x(c.get("name", "")), _NAME))
+    if c.get("title"):
+        story.append(Paragraph(_x(c["title"]), _TITLE))
+    contacts = " | ".join(filter(None, [
+        c.get("email"), c.get("phone"), c.get("location"), c.get("linkedin"),
+    ]))
+    story.append(Paragraph(_x(contacts), _CONTACT))
 
-        if not line.strip():
-            if not in_bullet_block:
-                story.append(Spacer(1, 6))
-            in_bullet_block = False
-            continue
+    # --- SUMMARY ---
+    story.append(Paragraph("SUMMARY", _SECTION))
+    story.append(Paragraph(_x(data.get("summary", "")), _BODY))
+    story.append(Spacer(1, 4))
 
-        if line.lstrip().startswith(("•", "-", "*")):
-            content = re.sub(r"^[\s•\-*]+", "", line)
-            story.append(Paragraph(f"• {_escape_xml(content)}", _STYLE_BULLET))
-            in_bullet_block = True
-            continue
+    # --- SKILLS ---
+    story.append(Paragraph("SKILLS", _SECTION))
+    for cat in data.get("skills_categories", []):
+        line = f"{cat['category']}: {', '.join(cat.get('items', []))}"
+        story.append(Paragraph(_x(line), _BODY))
+    story.append(Spacer(1, 4))
 
-        in_bullet_block = False
+    # --- LANGUAGES ---
+    story.append(Paragraph("LANGUAGES", _SECTION))
+    langs = ", ".join(
+        f"{l['language']} ({l['level']})" for l in data.get("languages", [])
+    )
+    story.append(Paragraph(_x(langs), _BODY))
+    story.append(Spacer(1, 4))
 
-        if _is_section_header(line):
-            story.append(Paragraph(_escape_xml(line.strip()), _STYLE_HEADER))
-        else:
-            story.append(Paragraph(_escape_xml(line), _STYLE_BODY))
+    # --- WORK EXPERIENCE ---
+    story.append(Paragraph("WORK EXPERIENCE", _SECTION))
+    for role in data.get("roles", []):
+        story.append(Paragraph(_x(role.get("title", "")), _ROLE_T))
+        meta = (
+            f"{role.get('company', '')}, "
+            f"{role.get('date_start', '')} - {role.get('date_end', '')}"
+        )
+        story.append(Paragraph(_x(meta), _ROLE_M))
+        for bullet in (role.get("bullets_adapted") or role.get("bullets", [])):
+            story.append(Paragraph(_x(f"- {bullet}"), _BULLET))
+        story.append(Spacer(1, 4))
+
+    # --- EDUCATION (most recent first) ---
+    story.append(Paragraph("EDUCATION", _SECTION))
+    for ed in reversed(data.get("education", [])):
+        story.append(Paragraph(_x(ed.get("degree", "")), _ROLE_T))
+        story.append(Paragraph(
+            _x(f"{ed.get('institution', '')}, {ed.get('years', '')}"), _ROLE_M
+        ))
+        if ed.get("faculty"):
+            story.append(Paragraph(_x(ed["faculty"]), _BODY))
+        story.append(Spacer(1, 4))
+
+    # --- CERTIFICATIONS ---
+    story.append(Paragraph("CERTIFICATIONS", _SECTION))
+    for cert in data.get("certifications", []):
+        parts = [cert.get("name"), cert.get("issuer"), cert.get("year")]
+        story.append(Paragraph(_x(", ".join(p for p in parts if p)), _BODY))
 
     doc.build(story)
-    pdf_bytes = buffer.getvalue()
-    logger.debug("PDF rendered: %d bytes", len(pdf_bytes))
-    return pdf_bytes
+    logger.debug("PDF rendered: %d bytes", buf.tell())
+    return buf.getvalue()
 
 
 def extract_job_title(job_text: str) -> str:
     """Extract a human-readable job title from raw job description text."""
     if not job_text:
         return "Position"
-
     match = re.search(r"(?:job\s+)?title\s*[:–\-]\s*(.+)", job_text, re.IGNORECASE)
     if match:
         return match.group(1).strip()
-
     for line in job_text.splitlines():
         stripped = line.strip()
         if stripped and len(stripped) < 80:
             return stripped
-
     return "Position"
 
 
 def normalize_filename(title: str) -> str:
-    """Convert a job title string to a safe PDF filename."""
+    """Convert a job title to a safe CV_*.pdf filename."""
     words = re.findall(r"[A-Za-z0-9]+", title)
     title_part = "".join(w.capitalize() for w in words) if words else "Position"
     return f"CV_{title_part}.pdf"
