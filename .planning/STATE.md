@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-05T19:41:27.652Z"
+last_updated: "2026-03-05T20:22:27.121Z"
 progress:
   total_phases: 6
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 14
-  completed_plans: 13
+  completed_plans: 14
 ---
 
 # Project State
@@ -59,6 +59,7 @@ Progress: [███░░░░░░░] 20%
 | Phase 05-review-flow P02 | 3 | 2 tasks | 2 files |
 | Phase 05-review-flow P03 | 3 | 1 tasks | 1 files |
 | Phase 06-pdf-delivery P01 | 3 | 2 tasks | 2 files |
+| Phase 06-pdf-delivery P02 | 5 | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -92,6 +93,8 @@ Recent decisions affecting current work:
 - [Phase 05-review-flow]: review_router registered after generate_router and before common_router for FSM handler priority
 - [Phase 05-review-flow]: send_long_message splits on newline boundaries; _send_section now sends header+chunked body+footer as three separate messages to avoid TelegramBadRequest on long section text
 - [Phase 06-01]: WeasyPrint imported inside render_cv_to_pdf function body for clear ImportError on missing system deps
+- [Phase 06-pdf-delivery]: FSM state read before state.clear() in _finish_review to preserve sections and job_text
+- [Phase 06-pdf-delivery]: WeasyPrint system deps (libpango/libharfbuzz/libpangoft2) required on VPS before PDF delivery works in production; graceful text fallback used on dev
 
 ### Pending Todos
 

@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: Job Input** - Job description ingestion via paste or URL scraping with graceful fallback (completed 2026-02-26)
 - [x] **Phase 4: LLM Pipeline** - Keyword extraction and ATS-optimized CV rewriting via Claude (completed 2026-02-26)
 - [x] **Phase 5: Review Flow** - Section-by-section approval conversation with free-text revision (gap closure in progress) (completed 2026-02-27)
-- [ ] **Phase 6: PDF Delivery** - ATS-clean PDF generation and delivery to the user in Telegram
+- [x] **Phase 6: PDF Delivery** - ATS-clean PDF generation and delivery to the user in Telegram (completed 2026-03-05)
 
 ## Phase Details
 
@@ -114,4 +114,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 3. Job Input | 2/2 | Complete   | 2026-02-26 |
 | 4. LLM Pipeline | 4/4 | Complete   | 2026-02-26 |
 | 5. Review Flow | 3/3 | Complete   | 2026-02-27 |
-| 6. PDF Delivery | 1/2 | In Progress|  |
+| 6. PDF Delivery | 2/2 | Complete   | 2026-03-05 |
