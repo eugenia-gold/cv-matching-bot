@@ -248,3 +248,95 @@ async def rewrite_cv(
         timeout=120.0,
     )
     return response.content[0].text
+
+
+EXTRACT_CV_SYSTEM = """\
+## ROLE
+You are a precise data extractor. Your only job is to extract factual \
+information from a CV and return it as structured JSON.
+
+## TASK
+Extract all factual data from the CV provided by the user.
+Return ONLY valid JSON. No explanations, no commentary, no markdown \
+code blocks — raw JSON only.
+
+## OUTPUT SCHEMA
+{
+  "candidate": {
+    "name": "string",
+    "email": "string",
+    "phone": "string",
+    "location": "string",
+    "linkedin": "string or null"
+  },
+  "languages": [
+    { "language": "string", "level": "string" }
+  ],
+  "roles": [
+    {
+      "title": "string",
+      "company": "string",
+      "date_start": "string — exact as written in CV",
+      "date_end": "string — exact as written in CV, or 'Present'",
+      "bullets": ["string", "string"]
+    }
+  ],
+  "skills_raw": "string — full original skills block, copied verbatim",
+  "education": [
+    {
+      "degree": "string",
+      "institution": "string",
+      "years": "string — exact as written",
+      "faculty": "string or null"
+    }
+  ],
+  "certifications": [
+    { "name": "string", "issuer": "string or null", "year": "string — exact as written" }
+  ],
+  "metrics": ["string — every % or numeric result mentioned, e.g. 'reduced churn by 20%'"],
+  "ai_related": ["string — every mention of AI, ML, LLM, or data tools found in CV"]
+}
+
+## IMMUTABILITY RULES
+- Copy all dates, numbers, percentages, and proper nouns EXACTLY as they \
+appear in the original text — character by character
+- Do not interpret, normalize, or "fix" any values
+- If a date is ambiguous or unusual — copy it as-is
+- If a field is missing from the CV — use null, never invent a value
+- Preserve every job role as a separate object — never merge two roles\
+"""
+
+
+async def extract_cv_data(cv_text: str) -> dict:
+    """
+    Extract structured data from a CV as a JSON-parsed dict.
+
+    Returns the parsed dict on success.
+    Returns {} on parse failure (logs the raw response).
+    Raises RuntimeError if client not initialised.
+    Raises asyncio.TimeoutError if the API call exceeds 60 seconds.
+    """
+    if _client is None:
+        raise RuntimeError("LLM client not initialised")
+
+    response = await asyncio.wait_for(
+        _client.messages.create(
+            model="claude-haiku-4-5-20251001",
+            max_tokens=4096,
+            system=EXTRACT_CV_SYSTEM,
+            messages=[{"role": "user", "content": cv_text}],
+        ),
+        timeout=60.0,
+    )
+    raw = response.content[0].text
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        match = re.search(r"\{.*\}", raw, re.DOTALL)
+        if match:
+            try:
+                return json.loads(match.group())
+            except json.JSONDecodeError:
+                pass
+        logger.error("extract_cv_data: failed to parse JSON. raw=%r", raw[:500])
+        return {}
