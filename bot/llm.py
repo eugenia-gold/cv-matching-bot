@@ -152,19 +152,36 @@ can honestly support — no fabrication of tools, projects, or outcomes
 ---
 
 ## OUTPUT STRUCTURE
-Output sections in EXACTLY this order:
-1. Name + Contact Info (single line)
-2. SUMMARY (3-4 lines)
-3. SKILLS (compact inline block)
-4. LANGUAGES (single line)
-5. WORK EXPERIENCE (reverse chronological, from PROTECTED_FACTS roles array)
-6. EDUCATION
-7. CERTIFICATIONS
+Output sections in EXACTLY this order — no exceptions:
 
+1. HEADER BLOCK (no section label):
+   Line 1: candidate full name
+   Line 2: professional title (from PROTECTED_FACTS candidate.title)
+   Line 3: email | phone | location | LinkedIn
+   One blank line after header block.
+
+2. SUMMARY (label on its own line, content on next line)
+
+3. SKILLS (label on its own line, content below)
+
+4. LANGUAGES (label on its own line, content on same or next line)
+
+5. WORK EXPERIENCE (label on its own line)
+   Each role formatted as:
+   Job Title
+   Company, date_start - date_end
+   - bullet
+   - bullet
+
+6. EDUCATION (label on its own line)
+
+7. CERTIFICATIONS (label on its own line)
+
+WORK EXPERIENCE must never appear before SKILLS.
+SKILLS must always immediately follow SUMMARY.
+Do NOT merge or reorder any sections.
 Do NOT add sections absent from original (Projects, Objective, Hobbies).
-Do NOT rename existing sections.
-Do NOT output any text outside the resume — no commentary, no notes, \
-no "here is your adapted resume", nothing before or after the resume content.
+Do NOT output any text outside the resume content.\
 
 ---
 
@@ -329,6 +346,7 @@ code blocks — raw JSON only.
 {
   "candidate": {
     "name": "string",
+    "title": "string — professional title as written under name, e.g. Product Owner / Product Manager",
     "email": "string",
     "phone": "string",
     "location": "string",
