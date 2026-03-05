@@ -71,10 +71,13 @@ def render_cv_to_pdf(data: dict) -> bytes:
     story.append(Paragraph(_x(c.get("name", "")), _NAME))
     if c.get("title"):
         story.append(Paragraph(_x(c["title"]), _TITLE))
-    contacts = " | ".join(filter(None, [
-        c.get("email"), c.get("phone"), c.get("location"), c.get("linkedin"),
-    ]))
-    story.append(Paragraph(_x(contacts), _CONTACT))
+    contact_parts = [_x(c.get("email", "") or ""), _x(c.get("phone", "") or ""), _x(c.get("location", "") or "")]
+    contact_parts = [p for p in contact_parts if p]
+    linkedin = (c.get("linkedin") or "").strip()
+    if linkedin:
+        url = linkedin if linkedin.startswith("http") else f"https://{linkedin}"
+        contact_parts.append(f'<link href="{url}">LinkedIn</link>')
+    story.append(Paragraph(" | ".join(contact_parts), _CONTACT))
 
     # --- SUMMARY ---
     story.append(Paragraph("SUMMARY", _SECTION))
