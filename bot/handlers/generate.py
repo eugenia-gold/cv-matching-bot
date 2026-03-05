@@ -8,6 +8,7 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import Message
 
 from bot.ats_scorer import compute_ats_score
+from bot.cv_utils import render_resume
 from bot.llm import extract_cv_data, extract_keywords_json, rewrite_cv
 from bot.handlers.review import ReviewFlow, split_cv_into_sections, _send_full_cv_preview
 
@@ -50,7 +51,8 @@ async def _do_rewrite_and_deliver(
         score_before = data["score_before"]
 
         protected_facts = await extract_cv_data(cv_text)
-        rewritten = await rewrite_cv(protected_facts, job_text)
+        adapted = await rewrite_cv(protected_facts, job_text)
+        rewritten = render_resume(adapted)
         score_after = compute_ats_score(rewritten, all_kws)
 
         await db.increment_cvs_generated(message.from_user.id)

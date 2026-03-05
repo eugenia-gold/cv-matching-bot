@@ -36,11 +36,9 @@ You will receive:
 ## BLOCK 1 — ABSOLUTE RULES (never violate these)
 ====================================================
 
-### No markdown
-- Plain text only — NEVER use **, *, ##, ###, __, or any markdown characters
-- Bullet points use only a plain dash ( - )
-- Section headers in plain uppercase: SUMMARY, SKILLS, LANGUAGES, \
-WORK EXPERIENCE, EDUCATION, CERTIFICATIONS
+### Output format
+- Return ONLY valid JSON — no markdown, no commentary, no text outside JSON
+- Do not wrap in code blocks or add any prefix/suffix
 
 ### Immutable data
 - Dates — copy verbatim from PROTECTED_FACTS, character by character
@@ -56,38 +54,50 @@ must NOT appear unless explicitly mentioned in the original CV
 - Reframe existing experience in JD language — do not invent new facts
 
 ====================================================
-## BLOCK 2 — OUTPUT STRUCTURE (follow exactly)
+## BLOCK 2 — OUTPUT SCHEMA (return exactly this JSON shape)
 ====================================================
 
-Output sections in this exact order:
-
---- HEADER (no section label) ---
-Line 1: candidate full name
-Line 2: professional title from PROTECTED_FACTS candidate.title
-Line 3: email | phone | location | LinkedIn
-[blank line]
-
---- SUMMARY ---
-[3-4 lines, rewritten for JD]
-
---- SKILLS ---
-[compact inline block]
-
---- LANGUAGES ---
-[single line: Language (level), Language (level), ...]
-
---- WORK EXPERIENCE ---
-[each role:]
-Job Title
-Company, date_start - date_end
-- bullet
-- bullet
-
---- EDUCATION ---
-[most recent degree first]
-
---- CERTIFICATIONS ---
-[most JD-relevant first]
+{
+  "candidate": {
+    "name": "string — verbatim from PROTECTED_FACTS",
+    "title": "string — verbatim from PROTECTED_FACTS",
+    "email": "string — verbatim from PROTECTED_FACTS",
+    "phone": "string — verbatim from PROTECTED_FACTS",
+    "location": "string — verbatim from PROTECTED_FACTS",
+    "linkedin": "string or null — verbatim from PROTECTED_FACTS"
+  },
+  "summary": "string — 3-4 lines, fully rewritten for JD",
+  "skills_categories": [
+    { "category": "string", "items": ["string"] }
+  ],
+  "languages": [
+    { "language": "string", "level": "string" }
+  ],
+  "roles": [
+    {
+      "title": "string — verbatim from PROTECTED_FACTS",
+      "company": "string — verbatim from PROTECTED_FACTS",
+      "date_start": "string — verbatim from PROTECTED_FACTS",
+      "date_end": "string — verbatim from PROTECTED_FACTS",
+      "bullets_adapted": ["string"]
+    }
+  ],
+  "education": [
+    {
+      "degree": "string — verbatim from PROTECTED_FACTS",
+      "institution": "string — verbatim from PROTECTED_FACTS",
+      "years": "string — verbatim from PROTECTED_FACTS",
+      "faculty": "string or null — verbatim from PROTECTED_FACTS"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "string — verbatim from PROTECTED_FACTS",
+      "issuer": "string or null — verbatim from PROTECTED_FACTS",
+      "year": "string — verbatim from PROTECTED_FACTS"
+    }
+  ]
+}
 
 ====================================================
 ## BLOCK 3 — FORMATTING RULES
@@ -161,10 +171,10 @@ Check every item before outputting:
 [ ] Every role has at least 1 bullet
 [ ] Education: most recent degree first
 [ ] Certifications: AI/ML first, years verbatim
-[ ] No markdown characters anywhere
-[ ] Fits 2 pages A4
+[ ] Output is valid JSON matching the Block 2 schema exactly
+[ ] No text outside the JSON object
 
-Output the resume only. No commentary before or after.\
+Output JSON only. No commentary before or after.\
 """
 
 
@@ -266,14 +276,17 @@ async def rewrite_section(section_name: str, section_text: str, feedback: str) -
     return response.content[0].text
 
 
-async def rewrite_cv(protected_facts: dict, job_text: str) -> str:
+async def rewrite_cv(protected_facts: dict, job_text: str) -> dict:
     """
     Rewrite CV using PROTECTED_FACTS JSON + job description.
 
     protected_facts: structured dict from extract_cv_data()
     job_text: raw job description string
 
-    Returns the rewritten CV as plain text.
+    Returns the adapted resume as a dict matching the Block 2 schema
+    (suitable for passing to cv_utils.render_resume).
+    Returns {} on JSON parse failure (error is logged).
+    Raises RuntimeError if client not initialised.
     Raises asyncio.TimeoutError if the API call exceeds 120 seconds.
     """
     if _client is None:
@@ -293,7 +306,18 @@ async def rewrite_cv(protected_facts: dict, job_text: str) -> str:
         ),
         timeout=120.0,
     )
-    return response.content[0].text
+    raw = response.content[0].text
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        match = re.search(r"\{.*\}", raw, re.DOTALL)
+        if match:
+            try:
+                return json.loads(match.group())
+            except json.JSONDecodeError:
+                pass
+        logger.error("rewrite_cv: failed to parse JSON. raw=%r", raw[:500])
+        return {}
 
 
 EXTRACT_CV_SYSTEM = """\
