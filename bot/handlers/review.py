@@ -148,9 +148,39 @@ async def _send_section(message: Message, state: FSMContext) -> None:
 
 
 async def _finish_review(message: Message, state: FSMContext) -> None:
+    from bot.pdf_generator import render_cv_to_pdf, extract_job_title, normalize_filename
+
+    data = await state.get_data()
     await state.clear()
-    await message.answer("Review complete! All sections approved. Preparing your final CV...")
-    # TODO Phase 6: trigger PDF generation here
+
+    sections: dict[str, str] = data.get("sections", {})
+    job_text: str = data.get("job_text", "")
+
+    # Reconstruct final CV from approved sections in canonical order
+    final_cv_parts = []
+    for key in SECTION_ORDER:
+        section_text = sections.get(key, "").strip()
+        if section_text:
+            label = SECTION_LABELS.get(key, key.capitalize())
+            final_cv_parts.append(f"{label.upper()}\n{section_text}")
+    final_cv_text = "\n\n".join(final_cv_parts)
+
+    await message.answer("All sections approved! Generating your PDF, please wait...")
+
+    try:
+        pdf_bytes = await asyncio.to_thread(render_cv_to_pdf, final_cv_text)
+    except Exception:
+        logger.exception("PDF generation failed for user %s", message.from_user.id)
+        await message.answer(
+            "PDF generation failed. Here is your approved CV as text:\n\n" + final_cv_text[:3000]
+        )
+        return
+
+    title = extract_job_title(job_text)
+    filename = normalize_filename(title)
+
+    doc = BufferedInputFile(file=pdf_bytes, filename=filename)
+    await message.answer_document(doc, caption="Here is your ATS-optimized CV!")
 
 
 async def _approve_current_section(message: Message, state: FSMContext) -> None:
