@@ -314,9 +314,13 @@ async def handle_docx_request(message: Message, state: FSMContext) -> None:
     await message.answer("Generating your Word document, please wait...")
     try:
         docx_bytes = await asyncio.to_thread(render_cv_to_docx, adapted_data)
-    except Exception:
+    except ImportError:
+        logger.error("python-docx not installed")
+        await message.answer("Word export unavailable — python-docx is not installed on the server. Ask the admin to run: pip install python-docx")
+        return
+    except Exception as exc:
         logger.exception("DOCX generation failed for user %s", message.from_user.id)
-        await message.answer("Sorry, Word document generation failed.")
+        await message.answer(f"Sorry, Word document generation failed: {exc}")
         return
     filename = normalize_filename(extract_job_title(job_text), ext="docx")
     await message.answer_document(

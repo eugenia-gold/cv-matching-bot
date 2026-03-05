@@ -76,7 +76,7 @@ def render_cv_to_pdf(data: dict) -> bytes:
     linkedin = (c.get("linkedin") or "").strip()
     if linkedin:
         url = linkedin if linkedin.startswith("http") else f"https://{linkedin}"
-        contact_parts.append(f'<link href="{url}">LinkedIn</link>')
+        contact_parts.append(f'<font color="#0563C1"><u><link href="{url}">LinkedIn</link></u></font>')
     story.append(Paragraph(" | ".join(contact_parts), _CONTACT))
 
     # --- SUMMARY ---
