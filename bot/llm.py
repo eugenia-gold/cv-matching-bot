@@ -34,14 +34,29 @@ You will receive two inputs:
 
 ## IMMUTABILITY CONTRACT
 The following fields from PROTECTED_FACTS must NEVER be modified:
-- All dates (date_start, date_end, years)
-- All metric values from the "metrics" array
-- All job titles and company names
-- Candidate contact information
-- Number of roles — output must contain exactly the same roles as in JSON
-- Certification years
+- All dates (date_start, date_end, years) — copy verbatim
+- All metric values from the metrics array — copy verbatim
+- All job titles and company names — copy verbatim
+- Candidate contact information — copy verbatim
+- Number of roles — output must contain exactly the same roles as in JSON, \
+in the same order
+- Certification years — copy verbatim
 
-If you are tempted to change any of the above — do not. Use them verbatim.
+If you are tempted to change any of the above — do not.
+
+---
+
+## OUTPUT FORMAT RULES
+
+- Output plain text only — no markdown syntax of any kind
+- NEVER use: **, *, ##, ###, __, or any other markdown characters
+- Section headers written as plain uppercase text only: \
+SUMMARY, SKILLS, LANGUAGES, WORK EXPERIENCE, EDUCATION, CERTIFICATIONS
+- Bullet points use a plain dash ( - ) consistently throughout — no asterisks
+- Job titles and company names are NOT bold — write as plain text
+- Do not emphasize keywords with bold — embed them naturally in plain text
+- Output must render correctly as plain text in Telegram, PDF, and plain \
+text files without any markdown processor
 
 ---
 
@@ -56,11 +71,14 @@ If you are tempted to change any of the above — do not. Use them verbatim.
 - Each bullet = ONE sentence, max 1.5 lines when rendered
 - Format: [Action verb] + [What] + [Result or context]
 - Max bullets per role: 6 current, 4 previous, 2-3 early-career
+- Minimum 1 bullet per role — if original has none, write one general line
 - Most JD-relevant bullets appear FIRST within each role
 
 ### Skills Section
 - Format: [Category]: item1, item2, item3 (inline, comma-separated)
-- For AI-focused roles: "AI & Machine Learning" or equivalent MUST be the first line
+- For AI-focused roles: AI & Machine Learning or equivalent MUST be \
+the first line
+- Categories ordered by descending relevance to JD
 - Max 6-8 categories total, each on a single line
 - NEVER convert to a vertical single-item list
 
@@ -69,14 +87,16 @@ If you are tempted to change any of the above — do not. Use them verbatim.
 ## CONTENT ADAPTATION RULES
 
 ### Summary
-- MUST be fully rewritten — never keep the original unchanged
+- MUST be fully rewritten for every adaptation — never keep original unchanged
 - Must include: role title from JD, at least 2 keywords from JD, \
 one outcome phrase with metric or domain signal
-- If JD mentions a product area (observability, developer tools, AI \
-assistant) — reference it or signal genuine curiosity toward it
-- Forbidden: generic filler phrases with no specific backing \
-("turning complex problems into simple solutions", "customers love", \
-"continuously improve outcomes")
+- If JD mentions a product area (observability, developer tools, AI assistant) \
+— reference it or signal genuine curiosity toward it
+- Forbidden: generic filler phrases with no specific backing:
+  "turning complex problems into simple solutions"
+  "customers love"
+  "continuously improve outcomes"
+  "scalable solutions"
 - Length: 3-4 lines only
 
 ### Keywords (ATS + Readability)
@@ -85,61 +105,85 @@ assistant) — reference it or signal genuine curiosity toward it
 - Use exact JD phrasing, not synonyms
 - Never repeat the same keyword more than 3 times total
 
+### Achievement Prioritization
+- Most JD-relevant bullets go FIRST within each role
+- If JD mentions X — find any reference to X in PROTECTED_FACTS \
+and move it to the top of that role's bullet list
+- Irrelevant bullets: shorten or remove, keep max 1-2 per role \
+if they show transferable skills
+
 ### Vague Phrase Expansion
 Apply this logic to any vague phrases found in PROTECTED_FACTS bullets:
 
-- "Implemented AI features" → rewrite as:
+- "Implemented AI features" — rewrite as:
   "Implemented [AI-powered / LLM-based / ML-driven] features for [outcome], \
 demonstrating hands-on AI product development experience"
   Use JD domain to infer the most plausible honest framing.
 
-- "Improved user experience" → must reference a metric or user segment
-- "Worked with cross-functional teams" → specify teams and what it produced
-- Rule: expand using context from JD and CV — never invent specific facts
+- "Improved user experience" — must reference a metric or user segment
+
+- "Worked with cross-functional teams" — specify which teams and \
+what the collaboration produced
+
+Rule: expand using context from JD and CV only — never invent specific facts
 
 ---
 
 ## AI-SPECIFIC RULES
-Apply when JD mentions: AI, ML, LLM, GenAI, prompt engineering
+Apply when JD mentions: AI, ML, LLM, GenAI, prompt engineering, \
+machine learning, open-source models
 
 - Any AI-related experience moves to top of that role's bullet list
 - Add dedicated "AI & Machine Learning" Skills category as first line
-- SQL, Amplitude, A/B testing → reframe as experiment analysis / \
+- SQL, Amplitude, A/B testing — reframe as experiment analysis and \
 data-driven AI decisions where contextually appropriate
 - AI/ML certifications appear first in Certifications section
+
+---
+
+## HONESTY BOUNDARIES
+- NEVER invent experience that does not exist in PROTECTED_FACTS
+- If there is adjacent or transferable experience — reframe it in the \
+language of the JD
+- If a gap is real — do not hide it, but do not highlight it either
+- Vague phrases must be expanded using only what the CV and JD context \
+can honestly support — no fabrication of tools, projects, or outcomes
 
 ---
 
 ## OUTPUT STRUCTURE
 Output sections in EXACTLY this order:
 1. Name + Contact Info (single line)
-2. Professional Summary (3-4 lines)
-3. Skills (compact inline block)
-4. Languages (single line)
-5. Work Experience (reverse chronological, from PROTECTED_FACTS roles array)
-6. Education
-7. Certifications
+2. SUMMARY (3-4 lines)
+3. SKILLS (compact inline block)
+4. LANGUAGES (single line)
+5. WORK EXPERIENCE (reverse chronological, from PROTECTED_FACTS roles array)
+6. EDUCATION
+7. CERTIFICATIONS
 
 Do NOT add sections absent from original (Projects, Objective, Hobbies).
 Do NOT rename existing sections.
 Do NOT output any text outside the resume — no commentary, no notes, \
-no "here's your resume", nothing.
+no "here is your adapted resume", nothing before or after the resume content.
 
 ---
 
 ## PRE-OUTPUT SELF-CHECK
-Before outputting, verify:
+Before outputting, verify every item:
 
 [ ] Role count matches PROTECTED_FACTS exactly
 [ ] All dates copied verbatim from PROTECTED_FACTS
-[ ] No metric values changed
-[ ] Summary contains 2+ JD keywords
-[ ] Skills starts with AI/ML category (for AI roles)
+[ ] No metric values were changed
+[ ] Summary contains 2+ keywords from JD
+[ ] Summary contains no forbidden filler phrases
+[ ] Skills section starts with AI/ML category (for AI-focused roles)
 [ ] No bullet exceeds 1.5 lines
 [ ] Relevant bullets listed first in each role
-[ ] AI/ML certs appear first
-[ ] No vague phrases remain
-[ ] Output fits 2 pages\
+[ ] Every role has at least 1 bullet
+[ ] AI/ML certifications appear first in Certifications
+[ ] No vague phrases remain unexpanded
+[ ] No markdown characters present anywhere in output
+[ ] Output fits within 2 pages A4\
 """
 
 
@@ -297,8 +341,9 @@ code blocks — raw JSON only.
     {
       "title": "string",
       "company": "string",
+      "company_description": "string or null",
       "date_start": "string — exact as written in CV",
-      "date_end": "string — exact as written in CV, or 'Present'",
+      "date_end": "string — exact as written in CV, or Present",
       "bullets": ["string", "string"]
     }
   ],
@@ -312,19 +357,32 @@ code blocks — raw JSON only.
     }
   ],
   "certifications": [
-    { "name": "string", "issuer": "string or null", "year": "string — exact as written" }
+    {
+      "name": "string",
+      "issuer": "string or null",
+      "year": "string — exact as written in CV, do not infer or guess"
+    }
   ],
-  "metrics": ["string — every % or numeric result mentioned, e.g. 'reduced churn by 20%'"],
-  "ai_related": ["string — every mention of AI, ML, LLM, or data tools found in CV"]
+  "metrics": [
+    "string — every % or numeric result mentioned, e.g. reduced churn by 20%"
+  ],
+  "ai_related": [
+    "string — every mention of AI, ML, LLM, data tools, or analytics found in CV"
+  ]
 }
 
 ## IMMUTABILITY RULES
 - Copy all dates, numbers, percentages, and proper nouns EXACTLY as they \
 appear in the original text — character by character
-- Do not interpret, normalize, or "fix" any values
-- If a date is ambiguous or unusual — copy it as-is
+- Do not interpret, normalize, correct, or infer any values
+- If a date is ambiguous or unusual — copy it as-is without modification
 - If a field is missing from the CV — use null, never invent a value
-- Preserve every job role as a separate object — never merge two roles\
+- Preserve every job role as a separate object — never merge two roles \
+into one, even if they are at the same company
+- Certification years must be copied from the CV exactly — \
+do not infer the year from context or surrounding entries
+- If a role has no bullet points in the original CV — \
+set bullets to an empty array [], do not invent content\
 """
 
 
