@@ -28,6 +28,7 @@ class ReviewFlow(StatesGroup):
     reviewing_section = State()
     confirming_discard = State()
     awaiting_new_instructions = State()
+    awaiting_docx_request = State()
 
 
 def split_cv_into_sections(cv_text: str) -> dict[str, str]:
@@ -184,6 +185,13 @@ async def _finish_review(message: Message, state: FSMContext) -> None:
     doc = BufferedInputFile(file=pdf_bytes, filename=filename)
     await message.answer_document(doc, caption="Here is your ATS-optimized CV!")
 
+    # Offer DOCX — keep adapted_data in state for /docx handler
+    await state.set_state(ReviewFlow.awaiting_docx_request)
+    await state.update_data(adapted_data=adapted_data, job_text=job_text)
+    await message.answer(
+        "Would you like this CV as an editable Word document too? Reply /docx to get it."
+    )
+
 
 async def _approve_current_section(message: Message, state: FSMContext) -> None:
     data = await state.get_data()
@@ -293,6 +301,27 @@ async def cmd_start_mid_review(message: Message, state: FSMContext) -> None:
         f"Approved {approved}/{total} sections. Currently at: {current_name}.\n\n"
         "Type *resume* to continue or use /discard to start over.",
         parse_mode="Markdown",
+    )
+
+
+@review_router.message(ReviewFlow.awaiting_docx_request, Command("docx"))
+async def handle_docx_request(message: Message, state: FSMContext) -> None:
+    from bot.pdf_generator import normalize_filename, extract_job_title, render_cv_to_docx
+    data = await state.get_data()
+    adapted_data = data.get("adapted_data", {})
+    job_text = data.get("job_text", "")
+    await state.clear()
+    await message.answer("Generating your Word document, please wait...")
+    try:
+        docx_bytes = await asyncio.to_thread(render_cv_to_docx, adapted_data)
+    except Exception:
+        logger.exception("DOCX generation failed for user %s", message.from_user.id)
+        await message.answer("Sorry, Word document generation failed.")
+        return
+    filename = normalize_filename(extract_job_title(job_text), ext="docx")
+    await message.answer_document(
+        BufferedInputFile(file=docx_bytes, filename=filename),
+        caption="Here is your editable Word document!",
     )
 
 

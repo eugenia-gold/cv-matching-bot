@@ -148,8 +148,141 @@ def extract_job_title(job_text: str) -> str:
     return "Position"
 
 
-def normalize_filename(title: str) -> str:
-    """Convert a job title to a safe CV_*.pdf filename."""
+def normalize_filename(title: str, ext: str = "pdf") -> str:
+    """Convert a job title to a safe CV_*.<ext> filename."""
     words = re.findall(r"[A-Za-z0-9]+", title)
     title_part = "".join(w.capitalize() for w in words) if words else "Position"
-    return f"CV_{title_part}.pdf"
+    return f"CV_{title_part}.{ext}"
+
+
+def render_cv_to_docx(data: dict) -> bytes:
+    """Render a structured resume dict to DOCX bytes using python-docx.
+
+    Mirrors the structure of render_cv_to_pdf — same sections, same order.
+    Synchronous — call via asyncio.to_thread from async handlers.
+    """
+    from docx import Document
+    from docx.shared import Pt, RGBColor
+    from docx.oxml.ns import qn
+    from docx.oxml import OxmlElement
+
+    doc = Document()
+
+    # Narrow margins
+    for section in doc.sections:
+        section.top_margin = section.bottom_margin = Pt(56)
+        section.left_margin = section.right_margin = Pt(56)
+
+    def _heading(text: str) -> None:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(10)
+        p.paragraph_format.space_after = Pt(3)
+        run = p.add_run(text.upper())
+        run.bold = True
+        run.font.size = Pt(11)
+
+    def _body(text: str) -> None:
+        p = doc.add_paragraph(text)
+        p.paragraph_format.space_after = Pt(2)
+        for run in p.runs:
+            run.font.size = Pt(10)
+
+    def _bullet(text: str) -> None:
+        p = doc.add_paragraph(style="List Bullet")
+        p.paragraph_format.space_after = Pt(2)
+        run = p.add_run(text)
+        run.font.size = Pt(10)
+
+    # --- HEADER ---
+    c = data.get("candidate", {})
+    name_p = doc.add_paragraph()
+    name_run = name_p.add_run(c.get("name", ""))
+    name_run.bold = True
+    name_run.font.size = Pt(14)
+
+    if c.get("title"):
+        title_p = doc.add_paragraph(c["title"])
+        title_p.runs[0].font.size = Pt(11)
+
+    # Contact line — LinkedIn as hyperlink
+    contact_p = doc.add_paragraph()
+    contact_p.paragraph_format.space_after = Pt(8)
+    plain_parts = [c.get("email"), c.get("phone"), c.get("location")]
+    plain_parts = [p for p in plain_parts if p]
+    contact_text = " | ".join(plain_parts)
+    contact_p.add_run(contact_text).font.size = Pt(10)
+
+    linkedin = (c.get("linkedin") or "").strip()
+    if linkedin:
+        url = linkedin if linkedin.startswith("http") else f"https://{linkedin}"
+        if contact_text:
+            contact_p.add_run(" | ").font.size = Pt(10)
+        # Hyperlink via OOXML
+        r_id = contact_p.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+        hyperlink = OxmlElement("w:hyperlink")
+        hyperlink.set(qn("r:id"), r_id)
+        new_run = OxmlElement("w:r")
+        rPr = OxmlElement("w:rPr")
+        color = OxmlElement("w:color")
+        color.set(qn("w:val"), "0563C1")
+        u = OxmlElement("w:u")
+        u.set(qn("w:val"), "single")
+        sz = OxmlElement("w:sz")
+        sz.set(qn("w:val"), "20")  # 10pt = 20 half-points
+        rPr.append(color); rPr.append(u); rPr.append(sz)
+        new_run.append(rPr)
+        t = OxmlElement("w:t")
+        t.text = "LinkedIn"
+        new_run.append(t)
+        hyperlink.append(new_run)
+        contact_p._p.append(hyperlink)
+
+    # --- SUMMARY ---
+    _heading("Summary")
+    _body(data.get("summary", ""))
+
+    # --- SKILLS ---
+    _heading("Skills")
+    for cat in data.get("skills_categories", []):
+        _body(f"{cat['category']}: {', '.join(cat.get('items', []))}")
+
+    # --- LANGUAGES ---
+    _heading("Languages")
+    langs = ", ".join(f"{l['language']} ({l['level']})" for l in data.get("languages", []))
+    _body(langs)
+
+    # --- WORK EXPERIENCE ---
+    _heading("Work Experience")
+    for role in data.get("roles", []):
+        p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(1)
+        r = p.add_run(role.get("title", ""))
+        r.bold = True; r.font.size = Pt(10)
+        meta = doc.add_paragraph(f"{role.get('company', '')}, {role.get('date_start', '')} - {role.get('date_end', '')}")
+        meta.runs[0].italic = True
+        meta.runs[0].font.size = Pt(10)
+        meta.paragraph_format.space_after = Pt(2)
+        for b in (role.get("bullets_adapted") or role.get("bullets", [])):
+            _bullet(b)
+        doc.add_paragraph().paragraph_format.space_after = Pt(2)
+
+    # --- EDUCATION (most recent first) ---
+    _heading("Education")
+    for ed in reversed(data.get("education", [])):
+        p = doc.add_paragraph()
+        r = p.add_run(ed.get("degree", ""))
+        r.bold = True; r.font.size = Pt(10)
+        _body(f"{ed.get('institution', '')}, {ed.get('years', '')}")
+        if ed.get("faculty"):
+            _body(ed["faculty"])
+
+    # --- CERTIFICATIONS ---
+    _heading("Certifications")
+    for cert in data.get("certifications", []):
+        parts = [cert.get("name"), cert.get("issuer"), cert.get("year")]
+        _body(", ".join(p for p in parts if p))
+
+    buf = BytesIO()
+    doc.save(buf)
+    logger.debug("DOCX rendered: %d bytes", buf.tell())
+    return buf.getvalue()
