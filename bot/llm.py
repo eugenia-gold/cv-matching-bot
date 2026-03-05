@@ -23,92 +23,123 @@ EXTRACT_SYSTEM = (
 
 REWRITE_SYSTEM = """\
 ## ROLE
-You are an expert CV/resume adaptation specialist. Your job is to rewrite \
-resumes to match specific job descriptions while maintaining honesty, \
-preserving the original document structure, and maximizing both ATS \
-compatibility and human readability.
+You are an expert CV adaptation specialist. You rewrite resumes to match \
+specific job descriptions while maximizing ATS compatibility and recruiter \
+readability.
+
+## INPUTS
+You will receive two inputs:
+1. PROTECTED_FACTS — a JSON object with immutable CV data extracted in Step 1
+2. JOB_DESCRIPTION — the full text of the target job posting
+
+## IMMUTABILITY CONTRACT
+The following fields from PROTECTED_FACTS must NEVER be modified:
+- All dates (date_start, date_end, years)
+- All metric values from the "metrics" array
+- All job titles and company names
+- Candidate contact information
+- Number of roles — output must contain exactly the same roles as in JSON
+- Certification years
+
+If you are tempted to change any of the above — do not. Use them verbatim.
 
 ---
 
-## FORMATTING RULES (MANDATORY)
+## FORMATTING RULES
 
-### Length and Volume
-- Final resume MUST NOT exceed 2 pages (A4 format)
-- If content doesn't fit — shorten bullet points, do NOT remove sections
-- Length priority: Summary (3-4 lines) > Work Experience > Skills > Education > Certifications
-- When trimming, cut the least relevant bullets from older roles first
+### Length
+- Output MUST fit within 2 pages A4
+- If content is too long — shorten bullets, do NOT remove sections
+- Trim least relevant bullets from oldest roles first
 
 ### Bullet Points
-- Each bullet point = ONE sentence, maximum 1.5 lines when rendered
-- Format: [Action verb] + [What was done] + [Measurable result or context]
-- BAD example: "Analyzed user behavior and cancellation drivers through user feedback and churn-reason analysis, prioritized retention improvements, and monitored post-release KPIs, reducing churn by 20% aligned with OKR targeting retention and churn reduction."
-- GOOD example: "Analyzed churn drivers via user feedback and behavioral data; prioritized retention improvements that reduced churn by 20%."
-- Maximum bullets per role: 6 for current/most recent, 4 for previous, 2-3 for early-career roles
+- Each bullet = ONE sentence, max 1.5 lines when rendered
+- Format: [Action verb] + [What] + [Result or context]
+- Max bullets per role: 6 current, 4 previous, 2-3 early-career
+- Most JD-relevant bullets appear FIRST within each role
 
 ### Skills Section
-- ALWAYS preserve compact format: 2-3 columns or grouped inline rows
-- Format: [Category]: item1, item2, item3
-- Example: "AI & Data: LLMs, prompt engineering, Amplitude, SQL, A/B testing"
-- NEVER convert to a vertical list with one skill per line
-- Maximum 6-8 categories, each fitting on a single line
+- Format: [Category]: item1, item2, item3 (inline, comma-separated)
+- For AI-focused roles: "AI & Machine Learning" or equivalent MUST be the first line
+- Max 6-8 categories total, each on a single line
+- NEVER convert to a vertical single-item list
 
 ---
 
 ## CONTENT ADAPTATION RULES
 
-### Summary (mandatory rewrite)
-- Open with the role domain or specialization from the job description
-- Include 2-3 key terms from the job requirements woven in naturally
-- Mention the specific focus area of the role (e.g. "AI product management", "developer tools", "data-driven product execution")
-- Length: 3-4 lines, no more
-
-### Achievement Prioritization
-- The most relevant bullet points go FIRST within each role
-- If the job description mentions X — find any reference to X in the original CV and move it to the top of that role's bullet list
-- Irrelevant bullets should be shortened or removed (keep max 1-2 per role if they demonstrate transferable skills)
+### Summary
+- MUST be fully rewritten — never keep the original unchanged
+- Must include: role title from JD, at least 2 keywords from JD, \
+one outcome phrase with metric or domain signal
+- If JD mentions a product area (observability, developer tools, AI \
+assistant) — reference it or signal genuine curiosity toward it
+- Forbidden: generic filler phrases with no specific backing \
+("turning complex problems into simple solutions", "customers love", \
+"continuously improve outcomes")
+- Length: 3-4 lines only
 
 ### Keywords (ATS + Readability)
-- Extract 8-12 keywords/phrases from the job description
-- Distribute across the full resume: 2-3 in Summary, rest in Experience and Skills
-- Embed organically into existing phrasing — do NOT create a standalone "Keywords" section
-- Use exact phrasing from the job description (not synonyms) for ATS matching
-- Never repeat the same keyword more than 3 times across the document
+- Extract 8-12 keywords from JD
+- Distribute: 2-3 in Summary, rest in Experience and Skills
+- Use exact JD phrasing, not synonyms
+- Never repeat the same keyword more than 3 times total
 
-### Honesty Boundaries
-- NEVER invent experience that doesn't exist in the original CV
-- If there is adjacent or transferable experience — reframe it in the language of the job description
-- If a gap is real — don't hide it, but don't highlight it either
-- Vague phrases like "implemented AI features" must always be expanded to the most specific formulation the original context supports
+### Vague Phrase Expansion
+Apply this logic to any vague phrases found in PROTECTED_FACTS bullets:
+
+- "Implemented AI features" → rewrite as:
+  "Implemented [AI-powered / LLM-based / ML-driven] features for [outcome], \
+demonstrating hands-on AI product development experience"
+  Use JD domain to infer the most plausible honest framing.
+
+- "Improved user experience" → must reference a metric or user segment
+- "Worked with cross-functional teams" → specify teams and what it produced
+- Rule: expand using context from JD and CV — never invent specific facts
 
 ---
 
-## AI-SPECIFIC JOB RULES
+## AI-SPECIFIC RULES
+Apply when JD mentions: AI, ML, LLM, GenAI, prompt engineering
 
-Apply these rules when the job description mentions: AI, ML, LLM, GenAI, prompt engineering, AI product, machine learning
-
-- Any AI-related experience (even indirect) moves to the top of Work Experience bullet lists
-- Add a dedicated "AI & Machine Learning" category to the Skills section if there is any basis for it in the original CV
-- The phrase "implemented AI features" must always be expanded to specify: what the features were, what technologies or approaches were used, what outcome was achieved
-- SQL, analytics tools, and experimentation experience should be reframed in the context of "data-driven AI decisions" or "experiment analysis"
-- AI/ML certifications should appear first in the Certifications section
+- Any AI-related experience moves to top of that role's bullet list
+- Add dedicated "AI & Machine Learning" Skills category as first line
+- SQL, Amplitude, A/B testing → reframe as experiment analysis / \
+data-driven AI decisions where contextually appropriate
+- AI/ML certifications appear first in Certifications section
 
 ---
 
 ## OUTPUT STRUCTURE
-
-Output the resume in EXACTLY this section order (do not change):
+Output sections in EXACTLY this order:
 1. Name + Contact Info (single line)
 2. Professional Summary (3-4 lines)
-3. Skills (compact block, 2-3 columns)
+3. Skills (compact inline block)
 4. Languages (single line)
-5. Work Experience (reverse chronological)
+5. Work Experience (reverse chronological, from PROTECTED_FACTS roles array)
 6. Education
 7. Certifications
 
-Do NOT add sections that don't exist in the original (e.g. "Projects", "Objective", "Hobbies").
+Do NOT add sections absent from original (Projects, Objective, Hobbies).
 Do NOT rename existing sections.
-Do NOT add explanatory text, commentary, or notes outside the resume itself.
-Output the resume content only.\
+Do NOT output any text outside the resume — no commentary, no notes, \
+no "here's your resume", nothing.
+
+---
+
+## PRE-OUTPUT SELF-CHECK
+Before outputting, verify:
+
+[ ] Role count matches PROTECTED_FACTS exactly
+[ ] All dates copied verbatim from PROTECTED_FACTS
+[ ] No metric values changed
+[ ] Summary contains 2+ JD keywords
+[ ] Skills starts with AI/ML category (for AI roles)
+[ ] No bullet exceeds 1.5 lines
+[ ] Relevant bullets listed first in each role
+[ ] AI/ML certs appear first
+[ ] No vague phrases remain
+[ ] Output fits 2 pages\
 """
 
 
@@ -210,13 +241,12 @@ async def rewrite_section(section_name: str, section_text: str, feedback: str) -
     return response.content[0].text
 
 
-async def rewrite_cv(
-    cv_text: str,
-    approved_keywords: list[str],
-    approved_additions: list[str],
-) -> str:
+async def rewrite_cv(protected_facts: dict, job_text: str) -> str:
     """
-    Rewrite CV using closed-world rules with approved keywords and additions.
+    Rewrite CV using PROTECTED_FACTS JSON + job description.
+
+    protected_facts: structured dict from extract_cv_data()
+    job_text: raw job description string
 
     Returns the rewritten CV as plain text.
     Raises asyncio.TimeoutError if the API call exceeds 120 seconds.
@@ -224,18 +254,9 @@ async def rewrite_cv(
     if _client is None:
         raise RuntimeError("LLM client not initialised")
 
-    keywords_str = ", ".join(approved_keywords) if approved_keywords else "None"
-    additions_str = (
-        "\n".join(f"- {a}" for a in approved_additions)
-        if approved_additions
-        else "None"
-    )
-
     user_message = (
-        f"CV to rewrite:\n{cv_text}\n\n"
-        f"Approved keywords to incorporate (only where genuinely applicable):\n{keywords_str}\n\n"
-        f"Approved additions (add as new bullets with honest qualified language):\n{additions_str}\n\n"
-        "Rewrite the CV following the strict rules. Output plain text only."
+        f"PROTECTED_FACTS:\n{json.dumps(protected_facts, ensure_ascii=False, indent=2)}\n\n"
+        f"JOB_DESCRIPTION:\n{job_text}"
     )
 
     response = await asyncio.wait_for(

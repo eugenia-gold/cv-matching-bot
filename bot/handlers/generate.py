@@ -8,7 +8,7 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import Message
 
 from bot.ats_scorer import compute_ats_score
-from bot.llm import extract_keywords_json, rewrite_cv
+from bot.llm import extract_cv_data, extract_keywords_json, rewrite_cv
 from bot.handlers.review import ReviewFlow, split_cv_into_sections, _send_full_cv_preview
 
 logger = logging.getLogger(__name__)
@@ -45,11 +45,12 @@ async def _do_rewrite_and_deliver(
     try:
         data = await state.get_data()
         cv_text = data["cv_text"]
-        present_inferable = data["present_inferable"]
+        job_text = data["job_text"]
         all_kws = data["keywords"]
         score_before = data["score_before"]
 
-        rewritten = await rewrite_cv(cv_text, present_inferable, approved_additions)
+        protected_facts = await extract_cv_data(cv_text)
+        rewritten = await rewrite_cv(protected_facts, job_text)
         score_after = compute_ats_score(rewritten, all_kws)
 
         await db.increment_cvs_generated(message.from_user.id)
@@ -117,6 +118,7 @@ async def _run_pipeline(message: Message, state: FSMContext, db) -> None:
                 keywords=all_kws,
                 present_inferable=present_inferable,
                 cv_text=cv_text,
+                job_text=job_text,
                 score_before=score_before,
             )
             await _do_rewrite_and_deliver(message, state, db, approved_additions=[])
